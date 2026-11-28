@@ -6,7 +6,7 @@ import { DATA_VERSION, GAME_DATA } from '../data/index.ts';
 import type { GameData } from '../data/types.ts';
 import { applyMove, createGame, decider, getOptions, isGameOver } from '../game/engine.ts';
 import { replayRecordOf, type ReplayRecord } from '../game/replay.ts';
-import { turnStartLength, undoLast, undoToTurnStart } from '../game/history.ts';
+import { replay, turnStartLength, undoLast, undoToTurnStart } from '../game/history.ts';
 import type { GameConfig, GameState, GameVariants } from '../game/types.ts';
 
 export type SeatRecord = { readonly name: string; readonly keyHash: string };
@@ -130,9 +130,8 @@ export const assertDataVersion = (record: RoomRecord, current: string = DATA_VER
 export const loadRoom = (record: RoomRecord, d: GameData = GAME_DATA, version: string = DATA_VERSION): Room => {
   assertDataVersion(record, version);
   if (record.seed === null) return { record, state: null };
-  let state = createGame(configOf(record), record.seed, d);
-  for (const { move } of record.moves) state = applyMove(state, move, d);
-  return { record, state };
+  // 記録の選択は送られた時点で検査済みのため、写さずに再生する（history.ts の replay）。
+  return { record, state: replay(configOf(record), record.seed, record.moves.map((m) => m.move), d) };
 };
 
 /**

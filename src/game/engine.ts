@@ -54,7 +54,7 @@ import {
   tokenBudget,
 } from './core.ts';
 import { abilitiesOf, hasModifier } from './abilities.ts';
-import { isCheckpoint } from './history.ts';
+import { checkpointKeys, crossesCheckpoint } from './history.ts';
 import { recordDeltas, snapshot } from './deltas.ts';
 import { actionSpaceLabel, bonusTileText, boardName, characterName, commandsLabel, conversionLabel, sourceName, specialCitizenText, terrainLabel } from './labels.ts';
 import { onSpecialCitizenAcquired, runAbilities, runCommands } from './effects.ts';
@@ -1076,6 +1076,16 @@ export const applyMove = (state: GameState, optionId: string, d: GameData = GAME
     throw new Error(`選べない選択肢である：${optionId}`);
   }
   const next = structuredClone(state);
+  applyMoveInPlace(next, optionId, d);
+  return next;
+};
+
+/**
+ * 選べるかを検査せずに、局面をその場で進める（記録の再生用、history.ts の replay）。選べることを確かめた選択にだけ使う。
+ * applyMove はこれを局面の写しに対して行う。
+ */
+export const applyMoveInPlace = (next: GameState, optionId: string, d: GameData = GAME_DATA): void => {
+  const prev = checkpointKeys(next);
   const task = topOf(next);
   if (task === undefined) {
     throw new Error('選択待ちがない');
@@ -1086,8 +1096,7 @@ export const applyMove = (state: GameState, optionId: string, d: GameData = GAME
   // 選択1つの処理の増減（ui_design.md 4-1 の「−5 金 ＋2 資材」）。自動の処理は runAuto が別に記録する。
   recordDeltas(next, before, 'move');
   advance(next, d);
-  next.log.push({ move: optionId, checkpoint: isCheckpoint(state, optionId, next) });
-  return next;
+  next.log.push({ move: optionId, checkpoint: crossesCheckpoint(prev, optionId, next) });
 };
 
 export const isGameOver = (state: GameState): boolean => state.phase === 'over';
