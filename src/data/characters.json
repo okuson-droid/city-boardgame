@@ -32,7 +32,7 @@
       ],
       "revisedEffects": [
         {
-          "text": "準備時：軍事レベル1から始まり、軍事力トークン4つを得る。山岳に土地タイルを置き、砦1軒を無料で建設する。"
+          "text": "準備時：山岳に土地タイルを置き、砦1軒を無料で建設する。"
         },
         {
           "text": "撃退成功時、異なる遠征の報酬を2つ得る。"
@@ -50,11 +50,6 @@
         {
           "ability": "setup",
           "do": [
-            {
-              "op": "gain",
-              "res": "militaryTokens",
-              "amount": 4
-            },
             {
               "op": "heroStart"
             }
@@ -925,13 +920,10 @@
       ],
       "revisedEffects": [
         {
-          "text": "準備時：地形と同じ種類の土地タイルを2枚置く。"
+          "text": "準備時：自分専用の計画都市カード2枚を引く。地形と同じ種類の土地タイルを2枚置く。"
         },
         {
           "text": "開拓でマスと異なる土地タイルを置く際の追加コストが不要になる。"
-        },
-        {
-          "text": "最初の手番開始時、自分専用の計画都市カード2枚を引く。"
         },
         {
           "text": "1ワーカーの専用アクションスペース：建物のない土地タイルが4種類以上あるなら、建物1軒を無料で建設する。"
@@ -948,6 +940,10 @@
           "ability": "setup",
           "do": [
             {
+              "op": "drawPlannedCity",
+              "count": 2
+            },
+            {
               "op": "placeTiles",
               "count": 2,
               "tile": "match"
@@ -960,15 +956,6 @@
             "kind": "pioneerMismatchExtra",
             "value": 0
           }
-        },
-        {
-          "ability": "firstTurnStart",
-          "do": [
-            {
-              "op": "drawPlannedCity",
-              "count": 2
-            }
-          ]
         },
         {
           "ability": "actionSpace",
