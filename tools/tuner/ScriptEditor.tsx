@@ -84,6 +84,7 @@ const MODIFIER_TEMPLATES: Record<(typeof MODIFIER_KINDS)[number], J> = {
   noRaidPointLoss: { kind: 'noRaidPointLoss' },
   expeditionSameReward: { kind: 'expeditionSameReward', maxSame: { normal: 2, upper: 2, top: 3 } },
   terrainBonusMultiplier: { kind: 'terrainBonusMultiplier', value: 2, exceptBuilding: 'house' },
+  expeditionExtraPicks: { kind: 'expeditionExtraPicks', value: 1 },
 };
 
 // ---------------------------------------------------------------------------
@@ -454,7 +455,7 @@ const ModifierEditor = ({ value, onChange }: { value: J; onChange: (v: J) => voi
           </Field>
         </>
       ) : null}
-      {kind === 'pioneerMismatchExtra' || kind === 'goldPointsMultiplier' ? (
+      {kind === 'pioneerMismatchExtra' || kind === 'goldPointsMultiplier' || kind === 'expeditionExtraPicks' ? (
         <Field label="値">
           <Int value={value['value']} onChange={(n) => set('value', n)} />
         </Field>

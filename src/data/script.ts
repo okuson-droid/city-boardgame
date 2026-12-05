@@ -174,6 +174,8 @@ export const EVENT_NAMES = [
   'actionFinished',
   /** トラックが1上がった時。上限で上がらなかった分は起きない。 */
   'trackRaised',
+  /** 特別な市民カードを獲得した時（ユーザー決定 2026-12-05、特別な市民カード「顔役」）。excludeSelf でそのカード自身の獲得を除く。 */
+  'specialCitizenAcquired',
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
@@ -226,7 +228,12 @@ export type Modifier =
    * 建物を建てた時の地形ボーナス（params.buildings.terrainBonus）を value 倍にする。exceptBuilding の建物は除く
    * （ユーザー決定 2026-11-22、特別な市民カード「地質学者」）。
    */
-  | { readonly kind: 'terrainBonusMultiplier'; readonly value: number; readonly exceptBuilding?: Building };
+  | { readonly kind: 'terrainBonusMultiplier'; readonly value: number; readonly exceptBuilding?: Building }
+  /**
+   * 遠征アクションで選べる報酬の数を value 増やす。段ごとの選べる数（params.actions.expedition.selection）に足す
+   * （ユーザー決定 2026-12-05、特別な市民カード「一番槍」）。
+   */
+  | { readonly kind: 'expeditionExtraPicks'; readonly value: number };
 
 export const MODIFIER_KINDS = [
   'buildCost',
@@ -242,6 +249,7 @@ export const MODIFIER_KINDS = [
   'noRaidPointLoss',
   'expeditionSameReward',
   'terrainBonusMultiplier',
+  'expeditionExtraPicks',
 ] as const;
 
 export type Ability =
@@ -516,6 +524,8 @@ const readModifier = (v: unknown, path: string): Modifier => {
       const tier = (t: 'normal' | 'upper' | 'top'): number => int(table[t], `${path}.maxSame.${t}`) || fail(`${path}.maxSame.${t}`, '1以上でなければならない');
       return { kind, maxSame: { normal: tier('normal'), upper: tier('upper'), top: tier('top') } };
     }
+    case 'expeditionExtraPicks':
+      return { kind, value: int(o['value'], `${path}.value`) || fail(`${path}.value`, '1以上でなければならない') };
     case 'terrainBonusMultiplier':
       return {
         kind,

@@ -471,13 +471,23 @@ const expeditionCanAdd = (
     return entry.level <= player.militaryLevel && same === 0 && picks.length < task.count;
   }
   const selection = d.params.actions.expedition.selection[task.tier];
-  const total = selection.mode === 'distinct' ? selection.max : selection.total;
+  const total = expeditionPickTotal(d, player, task.tier);
   // 特別任務：同じ報酬を選べる回数の上限を補正で置き換える（カードの効果が 6-3-6-6 に優先する、ユーザー決定 2026-11-06）。
   const maxSame = sameRewardLimit(d, player, task.tier) ?? (selection.mode === 'distinct' ? 1 : selection.maxSame);
   if (picks.length >= total || same >= maxSame) {
     return false;
   }
   return expeditionTokenCost(table, player, [...picks, index]) <= tokenBudget(d, player);
+};
+
+/**
+ * 遠征アクションで選べる報酬の数。段ごとの数（6-3-6-6）に、一番槍などの補正（expeditionExtraPicks）を足す
+ * （ユーザー決定 2026-12-05）。
+ */
+export const expeditionPickTotal = (d: GameData, player: PlayerState, tier: Tier): number => {
+  const selection = d.params.actions.expedition.selection[tier];
+  const base = selection.mode === 'distinct' ? selection.max : selection.total;
+  return modifiersOf(d, player).reduce((n, m) => (m.kind === 'expeditionExtraPicks' ? n + m.value : n), base);
 };
 
 /** 特別任務の補正による、同じ報酬を選べる回数の上限。複数あれば大きいほう。補正がなければ null。 */
@@ -516,7 +526,7 @@ export const expeditionNotes = (
   const costs: Record<string, number> = {};
   const unavailable: { level: number; reason: string }[] = [];
   const selection = d.params.actions.expedition.selection[task.tier];
-  const total = task.mode === 'card' ? task.count : selection.mode === 'distinct' ? selection.max : selection.total;
+  const total = task.mode === 'card' ? task.count : expeditionPickTotal(d, player, task.tier);
   const maxSame = task.mode === 'card' ? 1 : (sameRewardLimit(d, player, task.tier) ?? (selection.mode === 'distinct' ? 1 : selection.maxSame));
   table.forEach((entry, i) => {
     if (expeditionCanAdd(d, player, task, task.picks, i)) {

@@ -286,6 +286,8 @@ const eventMatches = (d: GameData, owned: OwnedAbility, filter: EventFilter, eve
       return filter.kind === undefined || filter.kind === event.kind;
     case 'raid':
       return filter.result === undefined || filter.result === event.result;
+    case 'specialCitizen':
+      return !(filter.excludeSelf === true && owned.source === `sc:${event.card}`);
     default:
       return false;
   }
@@ -300,6 +302,7 @@ const EVENT_TYPES: Record<string, GameEvent['type']> = {
   raid: 'raid',
   actionFinished: 'actionFinished',
   trackRaised: 'trackRaised',
+  specialCitizenAcquired: 'specialCitizen',
 };
 
 const react = (state: GameState, d: GameData, event: GameEvent): void => {

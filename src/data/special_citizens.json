@@ -1470,7 +1470,7 @@
         },
         {
           "timing": "常時",
-          "text": "遠征アクション実行する度に遠征の報酬を1つ得る。"
+          "text": "遠征アクションで選べる報酬の数が1増える。遠征アクションを終えた時、1点を得る。"
         }
       ],
       "open_issues": [],
@@ -1494,16 +1494,19 @@
           },
           "do": [
             {
-              "op": "expeditionRewards",
-              "count": 1
-            },
-            {
               "op": "gain",
               "res": "points",
               "amount": 1,
               "axis": "welfare"
             }
           ]
+        },
+        {
+          "ability": "modifier",
+          "modifier": {
+            "kind": "expeditionExtraPicks",
+            "value": 1
+          }
         }
       ]
     },
@@ -1675,6 +1678,54 @@
         {
           "timing": "ゲーム終了時",
           "text": "達成した計画都市1つにつき4点を得る。"
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "name": "顔役 ハタオリドリ",
+      "effects": [],
+      "revisedEffects": [
+        {
+          "timing": "獲得時",
+          "text": "獲得済みの特別な市民カード1枚につき3点を得る。"
+        },
+        {
+          "timing": "常時",
+          "text": "特別な市民カードを獲得する度に4資材を得る（このカードの獲得時には発動しない）。"
+        }
+      ],
+      "open_issues": [],
+      "provisional": true,
+      "script": [
+        {
+          "ability": "onAcquire",
+          "do": [
+            {
+              "op": "gain",
+              "res": "points",
+              "amount": {
+                "count": "specialCitizens",
+                "per": 1,
+                "times": 3
+              },
+              "axis": "welfare"
+            }
+          ]
+        },
+        {
+          "ability": "on",
+          "event": "specialCitizenAcquired",
+          "filter": {
+            "excludeSelf": true
+          },
+          "do": [
+            {
+              "op": "gain",
+              "res": "materials",
+              "amount": 4
+            }
+          ]
         }
       ]
     }

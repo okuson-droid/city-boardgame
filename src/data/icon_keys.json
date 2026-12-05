@@ -392,6 +392,10 @@
     "trackRaised": {
       "icon": "evt.trackRaised",
       "label": "が1上がる度に"
+    },
+    "specialCitizenAcquired": {
+      "icon": "res.specialCitizen",
+      "label": "特別な市民カードを獲得する度に"
     }
   },
   "modifiers": {
@@ -446,6 +450,10 @@
     "terrainBonusMultiplier": {
       "icon": "ter.any",
       "label": "地形ボーナスの倍率"
+    },
+    "expeditionExtraPicks": {
+      "icon": "cmd.expeditionRewards",
+      "label": "遠征で選べる報酬の数"
     }
   },
   "results": {

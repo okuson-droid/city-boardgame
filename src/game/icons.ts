@@ -193,6 +193,8 @@ const modifierTokens = (keys: IconKeys, modifier: Modifier): IconToken[] => {
       return [head, token(keys, 'resources', 'gold', modifier.gold), token(keys, 'symbols', 'then'), token(keys, 'resources', 'militaryTokens', 1)];
     case 'expeditionSameReward':
       return [head, ...(['normal', 'upper', 'top'] as const).map((t) => token(keys, 'tiers', t, `×${modifier.maxSame[t]}`))];
+    case 'expeditionExtraPicks':
+      return [{ ...head, value: `+${modifier.value}` }];
     case 'terrainBonusMultiplier':
       return [{ ...head, value: `×${modifier.value}` }, ...(modifier.exceptBuilding !== undefined ? [token(keys, 'symbols', 'except'), token(keys, 'buildings', modifier.exceptBuilding)] : [])];
     default:
@@ -314,6 +316,8 @@ const describeModifier = (keys: IconKeys, modifier: Modifier): string => {
       return `${head}（トークン1つにつき${modifier.gold}金）`;
     case 'expeditionSameReward':
       return `${head}：${(['normal', 'upper', 'top'] as const).map((t) => `${label(keys, 'tiers', t)}は${modifier.maxSame[t]}回まで`).join('、')}`;
+    case 'expeditionExtraPicks':
+      return `遠征アクションで選べる報酬の数を${modifier.value}増やす`;
     case 'terrainBonusMultiplier':
       return `${modifier.exceptBuilding !== undefined ? `${label(keys, 'buildings', modifier.exceptBuilding)}以外の建物を建てた時の` : '建物を建てた時の'}地形ボーナスを${modifier.value}倍にする`;
     case 'expeditionRewards':
