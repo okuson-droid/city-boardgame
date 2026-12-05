@@ -90,7 +90,7 @@
       "defenseFailEffects": [],
       "repelEffects": [
         {
-          "kind": "landTiles",
+          "kind": "materials",
           "amount": 1,
           "perRound": true,
           "afterNextIncome": false
@@ -142,9 +142,9 @@
       "defenseFailEffects": [],
       "repelEffects": [
         {
-          "kind": "landTiles",
-          "amount": 2,
-          "perRound": false,
+          "kind": "gold",
+          "amount": 3,
+          "perRound": true,
           "afterNextIncome": false
         }
       ]

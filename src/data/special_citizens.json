@@ -699,6 +699,12 @@
                 "per": 1,
                 "times": 2
               }
+            },
+            {
+              "op": "gain",
+              "res": "points",
+              "amount": 2,
+              "axis": "welfare"
             }
           ]
         }
@@ -1659,7 +1665,7 @@
               "amount": {
                 "count": "plannedCitiesAchieved",
                 "per": 1,
-                "times": 5
+                "times": 4
               }
             }
           ]
@@ -1668,7 +1674,7 @@
       "revisedEffects": [
         {
           "timing": "ゲーム終了時",
-          "text": "達成した計画都市1つにつき5点を得る。"
+          "text": "達成した計画都市1つにつき4点を得る。"
         }
       ]
     }
