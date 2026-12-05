@@ -4,6 +4,7 @@
 
 import type { GameData } from '../data/types.ts';
 import { BUILDINGS } from '../data/types.ts';
+import { abilitiesOf } from './abilities.ts';
 import { buildingCount, landCount, regularWorkerCap } from './core.ts';
 import { applyMove, createGame, getOptions, isGameOver } from './engine.ts';
 import { createRng, nextFloat, type RngState } from './rng.ts';
@@ -76,7 +77,11 @@ export const checkInvariants = (state: GameState, d: GameData): string[] => {
     for (const cell of Object.keys(p.buildings)) {
       if (p.land[cell as keyof typeof p.land] === undefined) errors.push(`${name} 土地のない ${cell} に建物がある`);
     }
-    if (landCount(p) < 2) errors.push(`${name} 土地タイルが2枚より少ない`);
+    // 初期配置の土地タイルの数より減らない。英雄（準備で heroStart を持つ）は初期配置の代わりに山岳1枚から始めるため1枚とする
+    // （2026-11-28、英雄の軍事力トークン4つをなくした調整案で、一度も開拓しない英雄が自動対戦に出て検査が落ちた）。
+    const hero = abilitiesOf(d, p).some((o) => o.ability.ability === 'setup' && o.ability.do.some((c) => c.op === 'heroStart'));
+    const minLand = hero ? 1 : d.params.board.initialCells.length;
+    if (landCount(p) < minLand) errors.push(`${name} 土地タイルが${minLand}枚より少ない`);
   }
   return errors;
 };
