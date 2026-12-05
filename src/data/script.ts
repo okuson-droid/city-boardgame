@@ -174,6 +174,8 @@ export const EVENT_NAMES = [
   'actionFinished',
   /** トラックが1上がった時。上限で上がらなかった分は起きない。 */
   'trackRaised',
+  /** 特別な市民カードを獲得した時（ユーザー決定 2026-12-05、特別な市民カード「顔役」）。excludeSelf でそのカード自身の獲得を除く。 */
+  'specialCitizenAcquired',
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 

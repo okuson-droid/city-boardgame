@@ -86,6 +86,7 @@
 | `threshold` | `cond` | 聖女（通常ワーカー10人、`once`） |
 | `actionFinished` | `action`、`tier`、`builtDuring` | アクションの処理をすべて終えた時（発明王・注文住宅・開拓小屋、2026-11-06） |
 | `trackRaised` | `track` | トラックが1上がった時。上限で上がらなかった分は起きない（公務、2026-11-06） |
+| `specialCitizenAcquired` | `excludeSelf` | 特別な市民カードを獲得した時。`excludeSelf` でそのカード自身の獲得を除く（特別市民40 顔役、2026-12-05） |
 
 絞り込みの `anyPlayer` が真なら、どのプレイヤーの出来事にも反応する（関税）。`built` の `exceptBuilding` はその建物以外（建設業）。いずれも 2026-11-06 に追加した。
 

@@ -392,6 +392,10 @@
     "trackRaised": {
       "icon": "evt.trackRaised",
       "label": "が1上がる度に"
+    },
+    "specialCitizenAcquired": {
+      "icon": "res.specialCitizen",
+      "label": "の特別な市民カードを獲得する度に"
     }
   },
   "modifiers": {
