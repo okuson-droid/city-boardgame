@@ -223,6 +223,27 @@ const ZoomButton = ({ name, kind, onOpen }: { name: string; kind: 'pc' | 'np'; o
   </button>
 );
 
+/**
+ * 形を60度ずつ回すボタン（計画都市はユーザー決定 2026-11-15、自然公園は 2026-12-05）。
+ * rotation は右回りに回した回数（0〜5）。ui は data-ui の接頭辞である。
+ */
+const RotateBar = ({ rotation, onChange, ui, compact = false }: { rotation: number; onChange: (r: number) => void; ui: string; compact?: boolean }) => (
+  <div className={`pc-zoom-rotate${compact ? ' compact' : ''}`}>
+    <button type="button" className="btn small" data-ui={`${ui}-rotate-left`} title="左へ60°回す" onClick={() => onChange((rotation + 5) % 6)}>
+      {compact ? '⟲' : '⟲ 左へ60°'}
+    </button>
+    <span className="pc-zoom-angle">{rotation === 0 ? 'カードの向き' : `右へ${rotation * 60}°`}</span>
+    <button type="button" className="btn small" data-ui={`${ui}-rotate-right`} title="右へ60°回す" onClick={() => onChange((rotation + 1) % 6)}>
+      {compact ? '⟳' : '右へ60° ⟳'}
+    </button>
+    {rotation !== 0 ? (
+      <button type="button" className="btn small" data-ui={`${ui}-rotate-reset`} onClick={() => onChange(0)}>
+        {compact ? '戻す' : '元に戻す'}
+      </button>
+    ) : null}
+  </div>
+);
+
 /** 計画都市の拡大の中身：形・達成の報酬・必要な土地と建物・回転と鏡像の扱い。 */
 const PlannedCityZoom = ({ card, onClose }: { card: PlannedCityCard; onClose: () => void }) => {
   /** 右回りに60度ずつ回した回数（0〜5）。 */
@@ -248,20 +269,7 @@ const PlannedCityZoom = ({ card, onClose }: { card: PlannedCityCard; onClose: ()
         <ShapeView cells={plannedCells(card, rotation)} />
       </div>
       {/* 回転（60度ずつ、ユーザー決定 2026-11-15）。回転した配置は認め、鏡像は認めない（19-1-6）ため、裏返しのボタンは置かない。 */}
-      <div className="pc-zoom-rotate">
-        <button type="button" className="btn small" data-ui="pc-rotate-left" onClick={() => setRotation((r) => (r + 5) % 6)}>
-          ⟲ 左へ60°
-        </button>
-        <span className="pc-zoom-angle">{rotation === 0 ? 'カードの向き' : `右へ${rotation * 60}°`}</span>
-        <button type="button" className="btn small" data-ui="pc-rotate-right" onClick={() => setRotation((r) => (r + 1) % 6)}>
-          右へ60° ⟳
-        </button>
-        {rotation !== 0 ? (
-          <button type="button" className="btn small" data-ui="pc-rotate-reset" onClick={() => setRotation(0)}>
-            元に戻す
-          </button>
-        ) : null}
-      </div>
+      <RotateBar rotation={rotation} onChange={setRotation} ui="pc" />
       <div className="pc-zoom-foot">
         <span className="civ-section-label">達成</span>
         <Tip text={plannedBenefitText(card)}>
@@ -313,14 +321,22 @@ const parkSetText = (cells: readonly { terrain: string }[]): string => {
 /** 自然公園の拡大の中身：3セットの形・各セットの土地と得点・判定のきまり。 */
 const NatureParkZoom = ({ card, onClose }: { card: NatureParkCard; onClose: () => void }) => {
   const points = GAME_DATA.params.scoring.natureParkPointsBySetSize;
+  /** セットごとの、右回りに60度ずつ回した回数（0〜5）。回転した配置は認め、鏡像は認めない（19-1-5）。 */
+  const [rotations, setRotations] = useState<readonly number[]>(() => card.sets.map(() => 0));
   return (
     <ZoomOverlay title={card.name} provisional={card.provisional === true} onClose={onClose}>
       <div className="np-zoom-sets">
         {card.sets.map((set, i) => (
           <figure key={i} className="np-zoom-set">
             <div className="pc-zoom-shape">
-              <ShapeView cells={set.cells.map((c) => ({ q: c.q, r: c.r, terrain: c.terrain, text: '' }))} />
+              <ShapeView cells={set.cells.map((c) => ({ ...rotateAxial(c, rotations[i] ?? 0), terrain: c.terrain, text: '' }))} />
             </div>
+            <RotateBar
+              rotation={rotations[i] ?? 0}
+              onChange={(r) => setRotations((all) => all.map((x, j) => (j === i ? r : x)))}
+              ui={`np${i + 1}`}
+              compact
+            />
             <figcaption>
               セット{i + 1}：{parkSetText(set.cells)}（{set.cells.length}枚、{points[String(set.cells.length)] ?? 0}点）
             </figcaption>
