@@ -1470,7 +1470,7 @@
         },
         {
           "timing": "常時",
-          "text": "遠征アクション実行する度に遠征の報酬を1つ得る。"
+          "text": "遠征アクションで選べる報酬の数が1増える。"
         }
       ],
       "open_issues": [],
@@ -1494,16 +1494,19 @@
           },
           "do": [
             {
-              "op": "expeditionRewards",
-              "count": 1
-            },
-            {
               "op": "gain",
               "res": "points",
               "amount": 1,
               "axis": "welfare"
             }
           ]
+        },
+        {
+          "ability": "modifier",
+          "modifier": {
+            "kind": "expeditionExtraPicks",
+            "value": 1
+          }
         }
       ]
     },

@@ -42,6 +42,7 @@
 | `skipRaid` | なし | 雲隠れ（襲撃の処理を行わないことを選べる、2026-11-06） |
 | `expeditionSameReward` | `maxSame`（段階ごと） | 特別任務（遠征で同じ報酬を選べる回数、2026-11-06） |
 | `terrainBonusMultiplier` | `value`、`exceptBuilding?` | 特別市民29 地質学者（住宅以外の地形ボーナスを2倍、2026-11-22） |
+| `expeditionExtraPicks` | `value` | 特別市民35 一番槍（遠征アクションで選べる報酬の数を段によらず value 増やす、2026-12-05） |
 | `noRaidPointLoss` | なし | 名誉ある犠牲（防衛失敗で点数を失わない、2026-11-06） |
 
 ## 2. 命令
