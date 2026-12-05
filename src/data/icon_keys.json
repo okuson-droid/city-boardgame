@@ -395,7 +395,7 @@
     },
     "specialCitizenAcquired": {
       "icon": "res.specialCitizen",
-      "label": "の特別な市民カードを獲得する度に"
+      "label": "特別な市民カードを獲得する度に"
     }
   },
   "modifiers": {
