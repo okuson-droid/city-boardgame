@@ -2488,6 +2488,16 @@ h3 {
   font-weight: 700;
 }
 
+/* 自然公園のセットごとの回転（ユーザー決定 2026-12-05）。3列に収まるよう詰める。 */
+.pc-zoom-rotate.compact {
+  gap: 4px;
+  font-size: 0.9em;
+}
+
+.pc-zoom-rotate.compact .pc-zoom-angle {
+  min-width: 5.5em;
+}
+
 .pc-zoom {
   width: min(640px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
