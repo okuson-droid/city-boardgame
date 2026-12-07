@@ -682,8 +682,12 @@ describe('輸入・輸出・教練（6-3-3〜6-3-5）', () => {
     s = applyMove(s, 'act:drill:top');
     expect(top(s).t).toBe('actionChoice');
     // 9金の組は払えない。
-    expect(ids(s)).toEqual(['count:0', 'count:1']);
-    s = applyMove(s, 'count:1');
+    // 選択肢 ID は払う金で表す（gold:<金>、ゲーム16の要望 2026-12-07）。
+    const pays = d.params.actions.drill.top.choices.map((c) => `gold:${c.payGold}`);
+    expect(ids(s)).toEqual(pays.slice(0, 2));
+    // 2026-12-07 より前の記録の count:<番号> は同じ選択として読み替える（オンラインの部屋と記録の再生のため）。
+    expect(applyMove(s, 'count:1')).toEqual(applyMove(s, pays[1] ?? ''));
+    s = applyMove(s, pays[1] ?? '');
     expect(me(s).gold).toBe(1);
     expect(me(s).militaryTokens).toBe(5);
     // 砦2軒なら1回2個。5個で2回まで。
@@ -796,8 +800,10 @@ describe('福祉・移住・研究・普及（6-3-7〜6-3-10）', () => {
     const score = me(s).score;
     s = applyMove(s, 'act:welfare:top');
     expect(top(s).t).toBe('actionChoice');
-    expect(ids(s)).toEqual(['count:0', 'count:1', 'count:2']);
-    s = applyMove(s, 'count:2');
+    // 選択肢 ID は上げる段数で表す（infra:<段>、ゲーム16の要望 2026-12-07）。
+    const raises = d.params.actions.welfare.top.choices.map((c) => `infra:${c.infra}`);
+    expect(ids(s)).toEqual(raises);
+    s = applyMove(s, raises[2] ?? '');
     while (top(s).t !== 'turn') s = applyMove(s, ids(s)[0] ?? '');
     expect(me(s).infraLevel).toBe(12);
     expect(me(s).materials).toBe(0);

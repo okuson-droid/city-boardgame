@@ -59,6 +59,14 @@ import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, rea
 
 /** wait と --then-wait の既定の時間切れ（秒）。打ち手の道具の上限（約120秒）より短くする（指示書 2026-11-13 2-3）。 */
 const WAIT_TIMEOUT = 100;
+/**
+ * --long の時間切れ（秒）。道具の時間切れを10分（Bash の timeout 600000）にして呼ぶ前提で、それより短くする
+ * （ゲーム16の要望「番が来るまで待つ指定」、2026-12-07）。
+ */
+const WAIT_TIMEOUT_LONG = 570;
+
+/** 待つ時間（ミリ秒）。--timeout が最優先、次に --long、なければ既定。 */
+const waitMillis = (args: Args): number => (int(args, 'timeout') ?? (args.flags.has('long') ? WAIT_TIMEOUT_LONG : WAIT_TIMEOUT)) * 1000;
 import { compareOutput, previewOutput } from './preview.ts';
 import { renderLog, renderScore, renderShow, renderSteps, scoreModel, showModel, type ShowOptions, type Viewer } from './render.ts';
 
@@ -85,15 +93,15 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
       --seat を付けると、選択待ちがその席でなければ記録を変えずに失敗する（席ごとに別の打ち手が打つとき）。
       選択肢の後の「注意：」の行は、過去に失点になった型（自然公園を崩す・撃退を選べる・役所の変換が出ない・残したままのパス・
       選ばずに済ませられない建設）に当たる選択肢の事実である（5行まで）。登録した狙いが変われば、出来事の後に「狙い：」の行が出る。
-  move <選択肢> ... --seat <番号> --then-wait [--round <ラウンド>] [--timeout <秒>]
+  move <選択肢> ... --seat <番号> --then-wait [--round <ラウンド>] [--timeout <秒>] [--long]
       適用した後、選択待ちが他の席に移ったら、そのまま番を待って wait と同じ形で出す（手番の終わり・番待ち・次の手を1回にする）。
       end・pass は補わない（並べること）。
   move --dry-run <選択肢> ... [--or <選択肢> ...] [--seat <番号>]
       記録を変えずに下見する。1通りなら、起きた出来事・自分の増減の合計・得点の見込み（終了時の能力を含む）の増減・残る選択待ちを出す。
       --or で区切ると最大4通りを比べ、手順ごとに増減と見込みだけを出す（途中で選べない手順はその旨と何個目かを出す）。
       乱数を消費する・非公開の情報が公開される選択（山札から引く・特別な市民カードの補充など）の手前と、選択待ちが他の席に移った後は下見しない。
-  wait --seat <番号> [--round <ラウンド>] [--timeout <秒>] [--state] [--only <欄,...>] [--full]
-      席の番が来るまで待ち（既定100秒）、前回のその席の選択の後に起きたこと（他の席は手番ごとに1行）・狙いの知らせ・
+  wait --seat <番号> [--round <ラウンド>] [--timeout <秒>] [--long] [--state] [--only <欄,...>] [--full]
+      席の番が来るまで待ち（既定100秒。--long は570秒で、道具の時間切れを10分にして呼ぶ）、前回のその席の選択の後に起きたこと（他の席は手番ごとに1行）・狙いの知らせ・
       襲撃（ラウンドの最初の番だけ）・置かれたスペース・自分の要約1行・選択肢と注意を出す。選べない理由は前回から変わったときだけ。
       --state は従来の局面全体（show の既定の形）を出す。
       --round を付けると、局面がそのラウンドより先へ進んでいれば番を待たずに「ラウンド N は終わった」と出して終える
@@ -285,7 +293,7 @@ const waitBody = (recordPath: string, state: GameState, seat: number, events: re
 
 /** 席の番まで待つ（wait と move --then-wait が使う）。番が来たら turnReport、ラウンドが終わった・時間切れならその文。 */
 const waitFor = (path: string, seat: number, args: Args, prefix: readonly string[] = []): string => {
-  const limit = Date.now() + (int(args, 'timeout') ?? WAIT_TIMEOUT) * 1000;
+  const limit = Date.now() + waitMillis(args);
   const round = int(args, 'round');
   const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
   for (;;) {
@@ -395,7 +403,7 @@ const onlineReport = (path: string, creds: OnlineCredentials, view: OnlineView, 
 
 /** 自分の番まで待つ（online wait と online move --then-wait）。 */
 const onlineWaitFor = async (path: string, creds: OnlineCredentials, args: Args, prefix: readonly string[] = []): Promise<string> => {
-  const limit = Date.now() + (int(args, 'timeout') ?? WAIT_TIMEOUT) * 1000;
+  const limit = Date.now() + waitMillis(args);
   const round = int(args, 'round');
   const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
   for (;;) {

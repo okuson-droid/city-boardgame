@@ -9,6 +9,7 @@ import {
   applyMove,
   createGame,
   decider,
+  canonicalMoveId,
   getOptions,
   parseReplay,
   queries,
@@ -123,7 +124,8 @@ export const stateOf = (record: PlayRecord, d: GameData = GAME_DATA, onStep?: (s
   record.moves.forEach((move, i) => {
     let next: GameState;
     try {
-      if (!getOptions(state, d).some((o) => o.id === move)) throw new Error(`選択肢にない：${move}`);
+      // 2026-12-07 より前の記録は福祉・教練の選び方を count:<番号> で持つ。canonicalMoveId で今の ID に読み替える。
+      if (!getOptions(state, d).some((o) => o.id === canonicalMoveId(state, move, d))) throw new Error(`選択肢にない：${move}`);
       next = applyMove(state, move, d);
     } catch (e) {
       throw new PlayError(`データが変わったため再生できない（${i + 1}手目 ${move}：${e instanceof Error ? e.message : String(e)}）`);
@@ -146,8 +148,9 @@ export const resolveSpec = (state: GameState, spec: string, d: GameData = GAME_D
     if (option === undefined) throw new PlayError(`番号 ${spec} は範囲外である（1〜${options.length}）`);
     return option.id;
   }
-  if (!options.some((o) => o.id === spec)) throw new PlayError(`選択肢にない指定である：${spec}`);
-  return spec;
+  const id = canonicalMoveId(state, spec, d);
+  if (!options.some((o) => o.id === id)) throw new PlayError(`選択肢にない指定である：${spec}`);
+  return id;
 };
 
 /**

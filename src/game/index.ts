@@ -1,5 +1,5 @@
 // ゲームロジックの公開窓口。
-export { applyMove, createGame, decider, getOptions, isGameOver } from './engine.ts';
+export { applyMove, canonicalMoveId, createGame, decider, getOptions, isGameOver } from './engine.ts';
 export { finalScores, type FinalScore } from './scoring.ts';
 export { projectedScores, type Projection } from './projection.ts';
 export { pitfallLines, pitfalls, PITFALL_KINDS, type Pitfall, type PitfallKind } from './pitfalls.ts';

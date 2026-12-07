@@ -22,10 +22,10 @@ import {
   type GameState,
   type Pitfall,
 } from '../src/game/index.ts';
-import { moveOutput, resumeOutput } from '../tools/play/compact.ts';
+import { incomeLine, moveOutput, refLines, resumeOutput } from '../tools/play/compact.ts';
 import { compareOutput, previewOutput, previewSequence, projectionDelta, resourceDelta } from '../tools/play/preview.ts';
 import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, targetStatus, writePlan, type PlanFile } from '../tools/play/plan.ts';
-import { applyMovesFrom, logSteps, newRecord, readRecord, stateOf, type PlayRecord, type Step } from '../tools/play/record.ts';
+import { added, applyMovesFrom, logSteps, newRecord, readRecord, stateOf, type PlayRecord, type Step } from '../tools/play/record.ts';
 import { renderScore } from '../tools/play/render.ts';
 import { playout, yieldToRunner } from './helpers/playout.ts';
 
@@ -168,28 +168,37 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(checked).toBeGreaterThan(100);
   }, 120_000);
 
-  it('乱数を消費する・非公開情報が公開される選択の手前で止め、引いたカードの内容を出さない', async () => {
-    // rules.md v0.8 19-6-1、19-6-3
+  it('乱数を消費する選択の手前で止め、非公開情報が公開される選択はその手まで適用して、引いた・公開されたカードの内容を出さない', async () => {
+    // rules.md v0.8 19-6-1、19-6-3。公開を伴う手まで適用するのはゲーム16の要望（2026-12-07、特別な市民カードの獲得を比べる）。
     await yieldToRunner();
     const { walked } = walk(3, 62, 5000);
     const hidden = walked.filter(({ before, after }) => hiddenFuture(before, after) !== null);
     expect(hidden.length).toBeGreaterThan(0);
     let drew = 0;
+    let revealed = 0;
     for (const { before, after, step, record } of hidden) {
       const seat = decider(before);
       if (seat === null) continue;
-      const p = previewSequence(before, [step.id], seat, record.moves.length);
-      expect(p.steps).toHaveLength(0);
-      expect(p.stopped).toMatch(/下見できない/);
+      const p = previewSequence(before, [step.id, '1'], seat, record.moves.length);
       const text = previewOutput(before, [step.id], seat, record.moves.length);
-      expect(text).toMatch(/ここから先は下見できない/);
+      if (hiddenFuture(before, after) === 'random') {
+        expect(p.steps).toHaveLength(0);
+        expect(p.stopped).toMatch(/下見できない/);
+        expect(text).toMatch(/ここから先は下見できない/);
+      } else {
+        revealed += 1;
+        expect(p.steps).toHaveLength(1);
+        expect(p.end).toEqual(after);
+        expect(p.stopped).toMatch(/公開されたものは伏せた。2個目からは適用していない/);
+        for (const id of added(before.scRevealed, after.scRevealed)) expect(text).not.toContain(`${id}：`);
+      }
       for (const id of step.reveal.hands[seat] ?? []) {
         drew += 1;
         if (!(before.players[seat]?.hand ?? []).includes(id)) expect(text).not.toContain(`「${nameOf(id)}」`);
       }
-      void after;
     }
     expect(drew).toBeGreaterThan(0);
+    expect(revealed).toBeGreaterThan(0);
   }, 120_000);
 
   it('選択待ちが他の席に移った後は適用しない', async () => {
@@ -208,6 +217,24 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     }
     expect(checked).toBeGreaterThan(10);
   }, 120_000);
+
+  it('ドラフト中の resume は収入後の金・資材を出す（ゲーム16の要望）', () => {
+    // rules.md v0.8 12-0-1（収入は最初の手番の前）
+    const state = stateOf(newRecord({ playerCount: 3 }, 64));
+    const me = state.players[0];
+    if (me === undefined) throw new Error('席がない');
+    expect(state.phase).toBe('draft');
+    expect(incomeLine(state, 0).join('')).toContain(`収入後は金${me.gold + me.goldProduction}・資材${me.materials + me.materialProduction}`);
+  });
+
+  it('ref の actions に開拓の資材と置ける場所を出す（ゲーム16の要望）', () => {
+    // rules.md v0.8 6-3-1、第4章
+    const state = stateOf(newRecord({ playerCount: 3 }, 64));
+    const land = GAME_DATA.params.land;
+    const line = refLines(state, 0, ['actions']).find((l) => l.startsWith('開拓の資材'));
+    expect(line).toContain(`1枚につき${land.materialsPerTile}`);
+    expect(line).toContain('隣り合うマス');
+  });
 
   it('--or の各手順は独立している（1つが選べなくても他の手順は出る）', () => {
     const state = stateOf(newRecord({ playerCount: 3 }, 64));

@@ -1,6 +1,6 @@
 // 手の下見（move --dry-run、指示書 2026-11-12 対話プレイ強化 2-2）。
 // 指定した選択肢を局面の写しに順に適用し、記録を変えずに、起きた出来事・自分の増減・得点の見込みの増減・残る選択待ちを出す。
-// 先を見せない規則：乱数を消費する・非公開情報が公開される選択（hiddenFuture）の手前で止め、選択待ちが他の席に移った後は適用しない。
+// 先を見せない規則：乱数を消費する選択の手前で止め、非公開情報が公開される選択（hiddenFuture）はその手まで適用して公開されたものを伏せ、選択待ちが他の席に移った後は適用しない。
 // ルールは計算しない。進行は applyMove、見込みは projectedScores、増減は deltas.ts の snapshot の差だけから得る。
 
 import { GAME_DATA, SCORE_AXES, type GameData } from '../../src/data/index.ts';
@@ -25,6 +25,13 @@ const HIDDEN_REASON: Readonly<Record<'random' | 'reveal', string>> = {
   random: '乱数を消費する',
   reveal: '非公開の情報が公開される',
 };
+
+/** 公開を伴う手の出来事から、新しく公開・引いたものを除く。自分が獲得した特別な市民カードは選んだものであるため残す。 */
+const concealStep = (step: Step, seat: number): Step => ({
+  ...step,
+  events: step.events.filter((e) => e.type !== 'round'),
+  reveal: { specialCitizens: [], plannedCities: [], bonusTiles: [], hands: {}, privatePlanned: {}, acquired: { [seat]: step.reveal.acquired[seat] ?? [] } },
+});
 
 /** 1つの手順を写しに適用する。seat は下見する席（選択待ちがその席でなければ適用しない）。 */
 export const previewSequence = (state: GameState, specs: readonly string[], seat: number, startIndex: number, d: GameData = GAME_DATA): Preview => {
@@ -51,6 +58,14 @@ export const previewSequence = (state: GameState, specs: readonly string[], seat
       return { specs, steps, start: state, end: current, stopped: `${nth}（${spec}）からは下見できない（伏せた情報が要る）`, failed: null };
     }
     const hidden = hiddenFuture(current, next);
+    if (hidden === 'reveal') {
+      // 公開されるものを伏せたまま、その手までは適用して自分の増減と見込みを出す（ゲーム16の要望。特別な市民カードの獲得は山札からの補充で公開が起きる）。
+      // 見込みと増減は公開された中身を使わない（projection.ts は山札・手札の中身を読まない）。公開・引いたカードの名前は出さず、その先には進まない。
+      const step = stepFrom(current, next, startIndex + steps.length + 1, id, d);
+      steps.push(concealStep(step, seat));
+      const rest = i + 1 < specs.length ? `。${i + 2}個目からは適用していない` : '';
+      return { specs, steps, start: state, end: next, stopped: `${nth}（${spec}）で非公開の情報が公開されるため、公開されたものは伏せた${rest}`, failed: null };
+    }
     if (hidden !== null) {
       return { specs, steps, start: state, end: current, stopped: `${nth}（${spec}）からは下見できない（${HIDDEN_REASON[hidden]}）`, failed: null };
     }

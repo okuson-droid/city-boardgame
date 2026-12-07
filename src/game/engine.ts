@@ -21,6 +21,8 @@ import {
   canExecute,
   discardOptions,
   drillRaiseOptions,
+  actionChoiceId,
+  actionChoiceIndex,
   actionChoiceOptions,
   applyActionChoice,
   expeditionOptions,
@@ -1070,7 +1072,17 @@ const hoistTokenSwaps = (state: GameState): void => {
 };
 
 /** 選択を適用した新しい状態を返す。元の状態は変更しない。 */
-export const applyMove = (state: GameState, optionId: string, d: GameData = GAME_DATA): GameState => {
+/**
+ * 古い記録の選択肢 ID をいまの形に読み替える。教練・福祉の組は以前 `count:<番号>` だった（actionChoiceId）。
+ */
+export const canonicalMoveId = (state: GameState, optionId: string, d: GameData = GAME_DATA): string => {
+  const task = topOf(state);
+  if (task?.t === 'actionChoice' && optionId.startsWith('count:')) return actionChoiceId(d, task, actionChoiceIndex(d, task, optionId));
+  return optionId;
+};
+
+export const applyMove = (state: GameState, requestedId: string, d: GameData = GAME_DATA): GameState => {
+  const optionId = canonicalMoveId(state, requestedId, d);
   const options = getOptions(state, d);
   if (!options.some((o) => o.id === optionId)) {
     throw new Error(`選べない選択肢である：${optionId}`);

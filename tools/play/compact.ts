@@ -21,8 +21,10 @@ import {
   turnSummary,
   type GameEvent,
   type GameState,
+  type PlayerState,
 } from '../../src/game/index.ts';
 import { conversionLabel } from '../../src/game/labels.ts';
+import { mismatchExtraMaterials } from '../../src/game/abilities.ts';
 import { PlayError, type Reveal, type Step } from './record.ts';
 import { projectionLine, renderBoard, renderModel, scoreModel, showModel, type PlayerView, type ShowModel, type Viewer } from './render.ts';
 
@@ -69,6 +71,14 @@ const REF_LABELS: Readonly<Record<RefSection, string>> = {
   free: 'フリーアクション',
   public: '公開中のカード',
   ids: '選択肢 ID の型',
+};
+
+/** 開拓の資材と置ける場所（6-3-1、第4章）。ゲーム16の要望。値は GAME_DATA と自分の能力（デザイナーの地形違いの追加なし）から読む。 */
+const pioneerRuleLine = (player: PlayerState | undefined, self: number, d: GameData): string => {
+  const land = d.params.land;
+  const extra = player === undefined ? land.mismatchExtraMaterials : mismatchExtraMaterials(d, player);
+  const extraText = extra === land.mismatchExtraMaterials ? `${extra}` : `${extra}（P${self} は能力で${land.mismatchExtraMaterials}→${extra}）`;
+  return `開拓の資材: 土地タイル1枚につき${land.materialsPerTile}・マスの地形と違う種類を置くと1枚につき+${extraText}・段の軽減を引く（下限${land.minTotalMaterials}）。コストは置く枚数と種類をすべて選んだ時点で決まる｜置ける場所: 空きマスのうち、置き済みの土地タイルに隣り合うマス（置いた直後のタイルも数える）`;
 };
 
 export const parseRefSections = (spec: string): RefSection[] => {
@@ -687,7 +697,8 @@ export const idLines = (d: GameData = GAME_DATA): string[] => [
   '== 選択肢 ID の型（1手番は行動から end まで1回の move に並べてよい。選択肢が1つしかない段は自動で飛ぶので書かない）',
   `行動: act:<アクション>:<段階>（アクション ${ACTIONS.join('・')}／段階 ${TIERS.join('・')}）、手番を終える end、パス pass（続けて bonus:<番号>。最終ラウンドは無い）`,
   'ワーカーの内訳: temp:<臨時ワーカーの人数>（使える臨時ワーカーがいて内訳を選べるときだけ出る段）',
-  '数を選ぶ段: count:<数>（開拓の枚数・輸入と輸出の回数・教練と福祉の組・移住の人数・教練で軍事レベルを上げる数・傭兵団の金に替える数）',
+  '数を選ぶ段: count:<数>（開拓の枚数・輸入と輸出の回数・移住の人数・教練で軍事レベルを上げる数・傭兵団の金に替える数）',
+  '福祉の上げる段数: infra:<段数>｜教練の最上位の払う金: gold:<金>',
   `建設: build:<建物>:<マス>（建物 ${BUILDINGS.join('・')}）、決めたら done（上限まで選ぶと自動で確定する）`,
   `土地タイル: tile:<マス>:<地形>（地形 ${TERRAINS.join('・')}）`,
   '文明カード: card:<番号3桁>（プレイ・捨てる）、普及・研究の途中で終える done',
@@ -731,6 +742,7 @@ export const refLines = (
             }).join('｜')}`,
           );
         }
+        lines.push(pioneerRuleLine(selfPlayer, self, d));
         break;
       case 'expedition': {
         // 報酬表（指揮官などの追加報酬を含む）。目標値（選んだ報酬の最も高いレベル）と軍事レベルの差だけ軍事力トークンを払う（6-3-6-3）。
@@ -918,10 +930,24 @@ export const resumeBrief = (state: GameState, seat: number, extra: readonly stri
     `== 自分のキャラクター: ${charId === null ? 'なし' : `${queries.characterName(d, charId)}: ${describeScript(character?.script ?? []).join('／')}`}`,
     ...own,
     ...extra,
+    ...incomeLine(state, seat),
     '== 得点',
     scoreLine(state, seat, d),
     '（アクションボード・他のキャラクター・建物・襲撃カード・遠征の報酬表は ref、選択肢 ID の型は ref --only ids、これまでの手番は log --seat、従来の全文は resume --ref）',
   ].join('\n');
+};
+
+/**
+ * このラウンドの収入がまだ入っていないとき（ドラフト中と、ラウンド開始の処理の途中）、収入後の金・資材を1行で出す（ゲーム16の要望、2026-12-07）。
+ * 収入はボーナスタイルの処理の後、最初の手番の前に入る（12-0-1）。
+ */
+export const incomeLine = (state: GameState, seat: number): string[] => {
+  const self = state.players[seat];
+  if (self === undefined || (state.phase !== 'draft' && !state.stack.some((t) => t.t === 'income'))) return [];
+  const when = state.phase === 'draft' ? 'ドラフトの後、第1ラウンドの最初の手番の前に入る。生産力はいまの値' : '最初の手番の前に入る';
+  return [
+    `収入前：金${self.gold}・資材${self.materials}。収入後は金${self.gold + self.goldProduction}・資材${self.materials + self.materialProduction}（${when}）`,
+  ];
 };
 
 /** 局面のラウンド（ドラフトと準備は第1ラウンドに含める、指示書 2-6）。 */

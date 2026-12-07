@@ -631,24 +631,40 @@ const applyWelfareChoice = (state: GameState, d: GameData, player: PlayerState, 
 // 教練・福祉の組の選択（ユーザー決定 2026-11-07）
 // ---------------------------------------------------------------------------
 
+/**
+ * 教練・福祉の組の選択肢 ID。量がそのまま読める形にする（教練は払う金 `gold:<金>`、福祉は上げる段数 `infra:<段>`）。
+ * 以前は組の番号 `count:<番号>` で、段数と取り違えた（ゲーム16、2026-12-07）。古い記録のための読み替えは actionChoiceIndex。
+ */
+export const actionChoiceId = (d: GameData, task: TaskOf<'actionChoice'>, index: number): string =>
+  task.action === 'drill'
+    ? `gold:${d.params.actions.drill[task.tier].choices[index]?.payGold ?? index}`
+    : `infra:${d.params.actions.welfare[task.tier].choices[index]?.infra ?? index}`;
+
+/** 選択肢 ID から組の番号を求める。古い記録の `count:<番号>` も受け付ける。見つからなければ -1。 */
+export const actionChoiceIndex = (d: GameData, task: TaskOf<'actionChoice'>, id: string): number => {
+  if (id.startsWith('count:')) return parseCount(id);
+  const count = task.action === 'drill' ? d.params.actions.drill[task.tier].choices.length : d.params.actions.welfare[task.tier].choices.length;
+  return Array.from({ length: count }, (_, i) => i).find((i) => actionChoiceId(d, task, i) === id) ?? -1;
+};
+
 export const actionChoiceOptions = (d: GameData, state: GameState, task: TaskOf<'actionChoice'>): Option[] => {
   const player = playerOf(state, task.player);
   if (task.action === 'drill') {
     const choices = d.params.actions.drill[task.tier].choices;
     return drillAffordable(d, player, task.tier).map((i) =>
-      opt(task.player, `count:${i}`, `金${choices[i]?.payGold}を払い軍事力トークン${choices[i]?.gainTokens}を得る`),
+      opt(task.player, actionChoiceId(d, task, i), `金${choices[i]?.payGold}を払い軍事力トークン${choices[i]?.gainTokens}を得る`),
     );
   }
   const choices = d.params.actions.welfare[task.tier].choices;
   return welfareAffordable(d, player, task.tier).map((i) =>
-    opt(task.player, `count:${i}`, `資材${choices[i]?.payMaterials}を払いインフラレベルを${choices[i]?.infra}上げる`),
+    opt(task.player, actionChoiceId(d, task, i), `資材${choices[i]?.payMaterials}を払いインフラレベルを${choices[i]?.infra}上げる`),
   );
 };
 
 export const applyActionChoice = (state: GameState, d: GameData, task: TaskOf<'actionChoice'>, id: string): void => {
   removeTask(state, task);
   const player = playerOf(state, task.player);
-  const index = parseCount(id);
+  const index = actionChoiceIndex(d, task, id);
   if (task.action === 'drill') applyDrillChoice(state, d, player, task.tier, index);
   else applyWelfareChoice(state, d, player, task.tier, index);
 };
