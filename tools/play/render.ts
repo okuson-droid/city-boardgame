@@ -98,8 +98,8 @@ export type PlayerView = {
   readonly workers: queries.WorkerSummary & { readonly regularTotal: number };
   readonly militaryLevel: number;
   readonly infraLevel: number;
-  readonly nextMilitaryReward: string | null;
-  readonly nextInfraReward: string | null;
+  readonly nextMilitaryReward: string;
+  readonly nextInfraReward: string;
   readonly buildings: Readonly<Record<string, string>>;
   readonly landTiles: number;
   readonly landByType: Readonly<Record<string, number>>;
@@ -252,8 +252,9 @@ const playerView = (state: GameState, d: GameData, viewer: Viewer, index: number
     workers: { ...workers, regularTotal: p.regularWorkers },
     militaryLevel: p.militaryLevel,
     infraLevel: p.infraLevel,
-    nextMilitaryReward: militaryNext === null ? null : `Lv${militaryNext.level}：${militaryNext.text}`,
-    nextInfraReward: infraNext === null ? null : `Lv${infraNext.level}：${infraNext.text}`,
+    // 到達報酬が尽きた後は「なし」ではなく、上限を超える上昇の点を出す（ゲーム17の要望。Lv15 の先も1段ごとに点になる）。
+    nextMilitaryReward: militaryNext === null ? `なし。上限${d.params.military.max}を超える上昇は1回${d.params.military.overflowPointsPerRaise}点` : `Lv${militaryNext.level}：${militaryNext.text}`,
+    nextInfraReward: infraNext === null ? `なし。上限${d.params.infra.max}を超える上昇は1回${d.params.infra.overflowPointsPerRaise}点` : `Lv${infraNext.level}：${infraNext.text}`,
     buildings,
     landTiles: queries.landCount(p),
     landByType: landNamed,
@@ -473,8 +474,8 @@ const playerLines = (v: PlayerView, full: boolean): string[] => {
     `ボーナスタイル: ${v.bonusTile === null ? 'なし' : `${v.bonusTile.id}（${v.bonusTile.text}）`}`,
     `資源: 金${v.gold} 資材${v.materials} 金の生産力${v.goldProduction} 資材の生産力${v.materialProduction} 軍事力トークン${v.militaryTokens}`,
     `ワーカー: 通常 使える${w.regularUsable}／総数${w.regularTotal}／上限${w.regularCap}（配置済み${w.regularPlaced}・次のラウンドから${w.regularNextRound}）、臨時 使える${w.tempUsable}／上限${w.tempMax}${w.tempLocked > 0 ? `（この手番に得た${w.tempLocked}は使えない）` : ''}`,
-    `軍事レベル: ${v.militaryLevel}（次の到達報酬 ${v.nextMilitaryReward ?? 'なし'}）`,
-    `インフラレベル: ${v.infraLevel}（次の到達報酬 ${v.nextInfraReward ?? 'なし'}）`,
+    `軍事レベル: ${v.militaryLevel}（次の到達報酬 ${v.nextMilitaryReward}）`,
+    `インフラレベル: ${v.infraLevel}（次の到達報酬 ${v.nextInfraReward}）`,
     `建物: ${Object.entries(v.buildings).map(([k, n]) => `${k}${n}`).join(' ')}`,
     `土地タイル: ${v.landTiles}枚（${Object.entries(v.landByType).map(([k, n]) => `${k}${n}`).join(' ')}）`,
     `最上位: 解放済み ${v.topUnlocked.join('・') || 'なし'}／未解放 ${v.topLocked.join('・') || 'なし'}`,

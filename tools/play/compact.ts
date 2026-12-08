@@ -73,6 +73,12 @@ const REF_LABELS: Readonly<Record<RefSection, string>> = {
   ids: '選択肢 ID の型',
 };
 
+/** 終了時の基礎点（17-1）。ゲーム17の要望。端数は切り捨てる。 */
+const baseScoreLine = (d: GameData): string => {
+  const b = d.params.scoring.base;
+  return `基礎点（終了時）: 土地タイル${b.landTilesPerPoint}枚につき1点・建物${b.buildingsPerPoint}軒につき1点・通常ワーカー${b.regularWorkersPerPoint}人につき1点（端数は切り捨て）`;
+};
+
 /** 開拓の資材と置ける場所（6-3-1、第4章）。ゲーム16の要望。値は GAME_DATA と自分の能力（デザイナーの地形違いの追加なし）から読む。 */
 const pioneerRuleLine = (player: PlayerState | undefined, self: number, d: GameData): string => {
   const land = d.params.land;
@@ -317,7 +323,7 @@ const raidLines = (state: GameState, m: ShowModel): string[] => {
 const actionLines = (m: ShowModel): string[] => {
   const used = m.actionBoard
     .map((a) => {
-      const spaces = a.spaces.filter((s) => s.users.length > 0).map((s) => `${s.tier}[${s.users.join(',')}]`);
+      const spaces = a.spaces.filter((s) => s.users.length > 0).map((s) => `${s.tier}${s.shared ? '（共有・まだ置ける）' : ''}[${s.users.join(',')}]`);
       return spaces.length === 0 ? null : `${a.action} ${spaces.join('・')}`;
     })
     .filter((x): x is string => x !== null);
@@ -343,7 +349,7 @@ const selfLines = (v: PlayerView, withHandEffects: boolean): string[] => {
   const lines = [
     `== 自分 P${v.index}（${v.name}）: キャラクター ${v.character?.name ?? 'なし'}／ボーナスタイル${v.bonusTile?.id ?? 'なし'}／${v.board ?? '個人ボードなし'}／得点トラック${v.score}${v.passed ? '（パス済み）' : ''}`,
     `資源 金${v.gold} 資材${v.materials} 生産力 金${v.goldProduction}・資材${v.materialProduction} トークン${v.militaryTokens}｜ワーカー 通常 使える${w.regularUsable}/総数${w.regularTotal}/上限${w.regularCap}・臨時 使える${w.tempUsable}/上限${w.tempMax}${w.tempLocked > 0 ? `（この手番に得た${w.tempLocked}は使えない）` : ''}`,
-    `軍事Lv${v.militaryLevel}（次 ${v.nextMilitaryReward ?? 'なし'}）・インフラLv${v.infraLevel}（次 ${v.nextInfraReward ?? 'なし'}）`,
+    `軍事Lv${v.militaryLevel}（次 ${v.nextMilitaryReward}）・インフラLv${v.infraLevel}（次 ${v.nextInfraReward}）`,
     `建物 ${nonZero(v.buildings) || 'なし'}｜土地タイル${v.landTiles}枚 ${nonZero(v.landByType)}｜最上位の解放 ${v.topUnlocked.join('・') || 'なし'}`,
     `特別な市民 ${v.specialCitizens.map((s) => s.id).join('・') || 'なし'}｜使用済み ${v.used.join('、') || 'なし'}｜プレイ済み${v.played.length}枚 ${v.played.map((c) => c.name).join('、')}${v.natureParks.length > 0 ? `｜自然公園 いま${v.natureParkPoints}点` : ''}`,
     `手札 ${v.handCount}枚${v.hand === null ? '' : withHandEffects ? '' : '（効果文は show --only hand）'}`,
@@ -388,7 +394,13 @@ const optionSection = (state: GameState, m: ShowModel, full: boolean, d: GameDat
     const cost = notes?.costs[o.id];
     return cost === undefined ? o : { ...o, label: `${o.label}（確定時の軍事力トークン計${cost}）` };
   });
-  return [head, ...foldedLines(foldOptions(options, d, cellInfo)), ...unavailable, ...p.warnings];
+  return [head, ...planDeclarableLine(options), ...foldedLines(foldOptions(options, d, cellInfo)), ...unavailable, ...p.warnings];
+};
+
+/** 計画都市の宣言は手番中いつでも選べ、長い選択肢の中に埋もれる（ゲーム17の要望）。宣言できるときは見出しの直後に1行で知らせる。 */
+export const planDeclarableLine = (options: readonly { readonly id: string; readonly label: string }[]): string[] => {
+  const plans = options.filter((o) => o.id.startsWith('plan:'));
+  return plans.length === 0 ? [] : [`★ 計画都市を宣言できる：${plans.map((o) => `${o.id}（${o.label}）`).join('・')}`];
 };
 
 /** 理由ごとにまとめた「選べないもの」の行（ユーザー決定 2026-11-11）。 */
@@ -787,6 +799,7 @@ export const refLines = (
         lines.push('== 建物');
         for (const b of BUILDINGS) lines.push(queries.describeBuilding(b, d).split('\n').join('／'));
         lines.push(`地形: ${TERRAINS.map(queries.terrainLabel).join('・')}`);
+        lines.push(baseScoreLine(d));
         break;
       case 'free':
         lines.push('== フリーアクション（自分の手番中、アクションの前後に何度でも）');

@@ -22,7 +22,7 @@ import {
   type GameState,
   type Pitfall,
 } from '../src/game/index.ts';
-import { incomeLine, moveOutput, refLines, resumeOutput } from '../tools/play/compact.ts';
+import { compactShow, incomeLine, moveOutput, planDeclarableLine, refLines, resumeOutput, waitOutput } from '../tools/play/compact.ts';
 import { compareOutput, previewOutput, previewSequence, projectionDelta, resourceDelta } from '../tools/play/preview.ts';
 import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, targetStatus, writePlan, type PlanFile } from '../tools/play/plan.ts';
 import { added, applyMovesFrom, logSteps, newRecord, readRecord, stateOf, type PlayRecord, type Step } from '../tools/play/record.ts';
@@ -168,7 +168,7 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(checked).toBeGreaterThan(100);
   }, 120_000);
 
-  it('乱数を消費する選択の手前で止め、非公開情報が公開される選択はその手まで適用して、引いた・公開されたカードの内容を出さない', async () => {
+  it('乱数を消費する選択の手前で止め、非公開情報が公開された後は ID の指定だけ続け、引いた・公開されたカードの内容と手がかりを出さない', async () => {
     // rules.md v0.8 19-6-1、19-6-3。公開を伴う手まで適用するのはゲーム16の要望（2026-12-07、特別な市民カードの獲得を比べる）。
     await yieldToRunner();
     const { walked } = walk(3, 62, 5000);
@@ -176,6 +176,8 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(hidden.length).toBeGreaterThan(0);
     let drew = 0;
     let revealed = 0;
+    let hiddenProbes = 0;
+    let continued = 0;
     for (const { before, after, step, record } of hidden) {
       const seat = decider(before);
       if (seat === null) continue;
@@ -189,8 +191,26 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
         revealed += 1;
         expect(p.steps).toHaveLength(1);
         expect(p.end).toEqual(after);
-        expect(p.stopped).toMatch(/公開されたものは伏せた。2個目からは適用していない/);
-        for (const id of added(before.scRevealed, after.scRevealed)) expect(text).not.toContain(`${id}：`);
+        // 公開の後は番号で指定できない（並びに公開された札が入る）。ゲーム17の要望で ID の指定は続けて下見する。
+        expect(p.concealed).toMatch(/公開されたもの・それ以後の出来事は伏せた/);
+        expect(p.stopped).toMatch(/番号で指定できない|選択待ちが P\d に移った/);
+        for (const id of added(before.scRevealed, after.scRevealed)) {
+          expect(text).not.toContain(`${id}：`);
+          // 公開された札を ID で当てても、選択肢にないときと同じ文で失敗し、その段の選択肢を添えない。
+          const probe = previewSequence(before, [step.id, `sc:${id}`], seat, record.moves.length);
+          if (decider(after) === seat) {
+            hiddenProbes += 1;
+            // 見えていた札だけの ID なら、公開の後も続けて適用する。
+            const known = getOptions(after).find((o) => !o.id.split(':').some((part) => added(before.scRevealed, after.scRevealed).includes(part) || (step.reveal.hands[seat] ?? []).includes(part)));
+            if (known !== undefined) {
+              const cont = previewSequence(before, [step.id, known.id], seat, record.moves.length);
+              if (cont.stopped === null) expect(cont.steps).toHaveLength(2);
+              else expect(cont.stopped).toMatch(/乱数を消費する|伏せた情報/);
+              continued += 1;
+            }
+            expect(probe.failed).toBe(`2個目（sc:${id}）は選べない：選択肢にない指定である：sc:${id}`);
+          }
+        }
       }
       for (const id of step.reveal.hands[seat] ?? []) {
         drew += 1;
@@ -199,6 +219,8 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     }
     expect(drew).toBeGreaterThan(0);
     expect(revealed).toBeGreaterThan(0);
+    expect(hiddenProbes).toBeGreaterThan(0);
+    expect(continued).toBeGreaterThan(0);
   }, 120_000);
 
   it('選択待ちが他の席に移った後は適用しない', async () => {
@@ -236,6 +258,27 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(line).toContain('隣り合うマス');
   });
 
+  it('ゲーム17の要望：計画都市を宣言できるときは知らせ、ref に基礎点、上限の先は超過の点、共有スペースは置けることを出す', async () => {
+    // rules.md v0.8 13-3-2（宣言は手番中いつでも）、17-1（基礎点）。表示だけの扱いである。
+    await yieldToRunner();
+    const { walked } = walk(3, 62, 5000);
+    // 乱択プレイアウトでは宣言できる局面がまず出ないため、知らせの行は選択肢から直接作って確かめる。
+    expect(planDeclarableLine([{ id: 'end', label: '手番を終える' }, { id: 'plan:PC02', label: '商売の町の達成を宣言する' }])).toEqual(['★ 計画都市を宣言できる：plan:PC02（商売の町の達成を宣言する）']);
+    const plain = walked.find(({ before }) => decider(before) !== null && !getOptions(before).some((o) => o.id.startsWith('plan:')));
+    if (plain === undefined) throw new Error('局面がない');
+    expect(waitOutput(plain.before, decider(plain.before) ?? 0, [], { raid: false, unavailable: [] }).join('\n')).not.toContain('計画都市を宣言できる');
+    const state = stateOf(newRecord({ playerCount: 3 }, 64));
+    const b = GAME_DATA.params.scoring.base;
+    expect(refLines(state, 0, ['buildings']).join('\n')).toContain(`土地タイル${b.landTilesPerPoint}枚につき1点`);
+    const top = structuredClone(state);
+    const me0 = top.players[0];
+    if (me0 === undefined) throw new Error('席がない');
+    me0.infraLevel = GAME_DATA.params.infra.max;
+    expect(compactShow(top, { as: 0, only: ['self'] }).join('\n')).toContain(`上限${GAME_DATA.params.infra.max}を超える上昇は1回${GAME_DATA.params.infra.overflowPointsPerRaise}点`);
+    const shared = walked.find(({ before }) => compactShow(before, { as: 0 }).join('\n').includes('（共有・まだ置ける）'));
+    expect(shared).toBeDefined();
+  }, 120_000);
+
   it('--or の各手順は独立している（1つが選べなくても他の手順は出る）', () => {
     const state = stateOf(newRecord({ playerCount: 3 }, 64));
     const seat = decider(state) ?? 0;
@@ -245,7 +288,7 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(text).toContain('案1');
     expect(text).toMatch(/案2 nosuch: 1個目（nosuch）は選べない/);
     expect(text).toContain('案3');
-    expect(() => compareOutput(state, [[first.id], [first.id], [first.id], [first.id], [first.id]], seat, 0)).toThrow(/4 通りまで/);
+    expect(() => compareOutput(state, Array.from({ length: 7 }, () => [first.id]), seat, 0)).toThrow(/6 通りまで/);
   });
 });
 
