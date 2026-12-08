@@ -418,6 +418,16 @@ export const nextTrackReward = (
   return reward === undefined ? null : { level: reward.level, text: reward.grants.map(grantTextOf).join('・') };
 };
 
+/** 軍事・インフラの到達報酬の一覧（レベルの昇順）と上限・超過の点（7-1、8-1。ゲーム18の要望）。 */
+export const trackRewards = (
+  track: 'military' | 'infra',
+  d: GameData = GAME_DATA,
+): { rewards: { level: number; text: string }[]; max: number; overflowPoints: number } => ({
+  rewards: [...d.params[track].rewards].sort((a, b) => a.level - b.level).map((r) => ({ level: r.level, text: r.grants.map(grantTextOf).join('・') })),
+  max: d.params[track].max,
+  overflowPoints: d.params[track].overflowPointsPerRaise,
+});
+
 /** 置いた土地タイルの種類ごとの枚数。 */
 export const landByType = (player: PlayerState): Record<Terrain, number> => {
   const counts: Record<Terrain, number> = { water: 0, mountain: 0, plains: 0, forest: 0 };

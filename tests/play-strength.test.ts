@@ -575,6 +575,19 @@ describe('既存の記録（指示書 2026-11-12 4）', () => {
   });
 });
 
+describe('ゲーム18の要望（2026-12-08）', () => {
+  it('ref --only tracks は軍事・インフラの到達報酬をデータの全レベルと上限・超過の点で出す', () => {
+    // rules.md v0.8 7-1、8-1。ゲーム18の要望
+    const state = stateOf(newRecord({ playerCount: 3 }, 1));
+    const lines = refLines(state, 0, ['tracks']);
+    for (const track of ['military', 'infra'] as const) {
+      const line = lines.find((l) => l.startsWith(track === 'military' ? '軍事' : 'インフラ')) ?? '';
+      for (const r of GAME_DATA.params[track].rewards) expect(line).toContain(`Lv${r.level} `);
+      expect(line).toContain(`上限${GAME_DATA.params[track].max}を超える上昇は1回${GAME_DATA.params[track].overflowPointsPerRaise}点`);
+    }
+  });
+});
+
 describe('運用文書の上限（指示書 2026-11-12 3、2026-12-08 知見の台帳 1）', () => {
   const bytes = (path: string): number => readFileSync(path).length;
   it('openings は10人分と draft.md があり、それぞれ1KB 以内。player-brief.md は3KB 以内、knowledge-play.md は3KB・strategy.md は4KB 以内', () => {

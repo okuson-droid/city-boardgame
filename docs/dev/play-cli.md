@@ -41,6 +41,7 @@ CLAUDE.md から分けた開発の手引きの一部である（2026-11-11、指
 - 福祉・教練の最上位の選び方（`actionChoice`）の ID は `infra:<上げる段数>`・`gold:<払う金>` である（ゲーム16で `count:<番号>` が段数と取り違えられた、2026-12-07）。それより前の記録・オンラインの部屋の `count:<番号>` は `canonicalMoveId`（engine.ts）が読み替え、`applyMove`・`stateOf`・`resolveSpec` が通す。
 - `resume` の既定の形は、収入がまだ入っていないとき（ドラフト中・ラウンド開始の処理の途中）に収入後の金・資材を1行出す（`incomeLine`）。`ref --only actions` の末尾に開拓の資材と置ける場所の行を出す（`pioneerRuleLine`）。
 - ゲーム17の要望（2026-12-08）：計画都市を宣言できるときは選択肢の見出しの直後に「★ 計画都市を宣言できる」を出す（`planDeclarableLine`）。`ref --only buildings` に基礎点の行（`baseScoreLine`）。到達報酬が尽きた軍事・インフラは「次 なし」ではなく上限を超える上昇の点を出す。置かれたスペースの共有の段に「（共有・まだ置ける）」を付ける。輸入・輸出の追加は「1回以上交換すると、…（交換の回数によらず1回）」と書く（`queries.ts`）。
+- ゲーム18の要望（2026-12-08）：`ref --only tracks` に軍事・インフラの到達報酬の全レベルと上限を超える上昇の点（`queries.trackRewards`）。`wait` の選べない理由は、前回と一部だけ違えば変わった行と「ほかに選べない N 件は前回の wait と同じ」の1行にする（`unavailableFolded`）。
 - `wait` と `--then-wait` の既定の時間切れは 100 秒（`WAIT_TIMEOUT`）。打ち手の道具の上限（約120秒）より短くする。
 - 検査は `tests/play-wait.test.ts`（`--then-wait` は `dist-play/cli.js` があるときだけ CLI を通して確かめる）。
 

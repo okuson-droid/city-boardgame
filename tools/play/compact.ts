@@ -58,7 +58,7 @@ export const parseSections = (spec: string): Section[] => {
   return SECTIONS.filter((s) => names.includes(s));
 };
 
-export const REF_SECTIONS = ['actions', 'expedition', 'characters', 'bonus', 'raid', 'buildings', 'free', 'public', 'ids'] as const;
+export const REF_SECTIONS = ['actions', 'expedition', 'characters', 'bonus', 'raid', 'buildings', 'tracks', 'free', 'public', 'ids'] as const;
 export type RefSection = (typeof REF_SECTIONS)[number];
 
 const REF_LABELS: Readonly<Record<RefSection, string>> = {
@@ -68,6 +68,7 @@ const REF_LABELS: Readonly<Record<RefSection, string>> = {
   bonus: 'ボーナスタイル',
   raid: '襲撃カード',
   buildings: '建物',
+  tracks: '軍事・インフラの到達報酬',
   free: 'フリーアクション',
   public: '公開中のカード',
   ids: '選択肢 ID の型',
@@ -758,6 +759,18 @@ export const refLines = (
         }
         lines.push(pioneerRuleLine(selfPlayer, self, d));
         break;
+      case 'tracks': {
+        // 到達報酬の表（ゲーム18の要望）。上限を超えた上昇の点も出す。軍事の超過は教練の上昇だけに入る（ルールは ref の効果文を正とする）。
+        lines.push('== 軍事・インフラの到達報酬（レベルに初めて達したとき）');
+        for (const track of ['military', 'infra'] as const) {
+          const t = queries.trackRewards(track, d);
+          const lv = selfPlayer === undefined ? null : track === 'military' ? selfPlayer.militaryLevel : selfPlayer.infraLevel;
+          lines.push(
+            `${track === 'military' ? '軍事' : 'インフラ'}${lv === null ? '' : `（自分 Lv${lv}）`}: ${t.rewards.map((r) => `Lv${r.level} ${r.text}`).join('｜')}｜上限${t.max}を超える上昇は1回${t.overflowPoints}点`,
+          );
+        }
+        break;
+      }
       case 'expedition': {
         // 報酬表（指揮官などの追加報酬を含む）。目標値（選んだ報酬の最も高いレベル）と軍事レベルの差だけ軍事力トークンを払う（6-3-6-3）。
         const rows = queries.expeditionRows(selfPlayer ?? null, d);
@@ -892,12 +905,31 @@ export const resumeOutput = (state: GameState, steps: readonly Step[], seat: num
 const unavailableCount = (lines: readonly string[]): number =>
   lines.filter((l) => l.startsWith('  ')).reduce((n, l) => n + (l.trim().split('：')[0] ?? '').split('・').length, 0);
 
-/** 選べないものの行と、前回と比べるための署名。前回と同じなら1行にまとめる。 */
+/**
+ * 選べないものの行と、前回と比べるための署名。前回と同じなら1行にまとめる。一部だけ変わったら、変わった理由の行（と
+ * その見出し）だけを出し、残りは件数の1行にする（ゲーム18の要望）。前回がないか、同じ行が1つもなければ全部を出す。
+ */
 export const unavailableFolded = (state: GameState, previous: string | undefined, d: GameData = GAME_DATA): { lines: string[]; signature: string } => {
   const lines = unavailableLines(state, d);
   const signature = lines.join('\n');
-  if (lines.length === 0 || previous !== signature) return { lines, signature };
-  return { lines: [`選べない ${unavailableCount(lines)} 件（前回の wait と同じ。理由は show --only options）`], signature };
+  if (lines.length === 0 || previous === undefined) return { lines, signature };
+  if (previous === signature) {
+    return { lines: [`選べない ${unavailableCount(lines)} 件（前回の wait と同じ。理由は show --only options）`], signature };
+  }
+  const before = new Set(previous.split('\n'));
+  const same = lines.filter((l) => l.startsWith('  ') && before.has(l));
+  if (same.length === 0) return { lines, signature };
+  const changed: string[] = [];
+  let header: string | null = null;
+  for (const l of lines) {
+    if (!l.startsWith('  ')) header = l;
+    else if (!before.has(l)) {
+      if (header !== null) changed.push(header);
+      header = null;
+      changed.push(l);
+    }
+  }
+  return { lines: [...changed, `ほかに選べない ${unavailableCount(same)} 件は前回の wait と同じ（理由は show --only options）`], signature };
 };
 
 /** 襲撃の行（ラウンドの最初の番だけ出す）：公開中の襲撃カードと、視点の席が防衛・撃退に払うトークン。 */

@@ -59,7 +59,8 @@ describe('wait の既定の出力（指示書 2026-11-13 2-1）', () => {
     expect(checked).toBeGreaterThan(100);
   }, 120_000);
 
-  it('選べない理由は、前回と同じなら1行にまとめ、変わったら全部を出す', () => {
+  it('選べない理由は、前回と同じなら1行にまとめ、一部が変わったら変わった行と件数の1行、全部変わったら全部を出す', () => {
+    // 指示書 2026-11-13 2-1、ゲーム18の要望（2026-12-08）
     const states = walk(3, 92).map((x) => x.state).filter((s) => unavailableLines(s).length > 0);
     const s = states[0];
     if (s === undefined) throw new Error('選べないものがある局面がない');
@@ -68,8 +69,17 @@ describe('wait の既定の出力（指示書 2026-11-13 2-1）', () => {
     const second = unavailableFolded(s, first.signature);
     expect(second.lines).toHaveLength(1);
     expect(second.lines[0]).toMatch(/^選べない \d+ 件（前回の wait と同じ/);
-    const changed = unavailableFolded(s, `${first.signature}x`);
-    expect(changed.lines).toEqual(unavailableLines(s));
+    const all = unavailableLines(s);
+    const body = all.filter((l) => l.startsWith('  '));
+    const last = body[body.length - 1] ?? '';
+    const partial = unavailableFolded(s, first.signature.replace(last, `${last}x`));
+    if (body.length > 1) {
+      expect(partial.lines).toContain(last);
+      expect(partial.lines[partial.lines.length - 1]).toMatch(/^ほかに選べない \d+ 件は前回の wait と同じ/);
+      expect(partial.lines.length).toBeLessThan(all.length + 1);
+    }
+    const changed = unavailableFolded(s, 'まったく違う');
+    expect(changed.lines).toEqual(all);
   });
 
   it('--state 相当（従来の既定の形）は compactShow と同じである', () => {
