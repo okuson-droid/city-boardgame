@@ -51,8 +51,6 @@ export type RoundSnapshot = {
   readonly raid: { readonly result: string; readonly declared: string } | null;
   /** 襲撃カードから得た点（防衛・撃退の報酬）。 */
   readonly raidPoints: number;
-  /** 次の収入の後に失う金・資材（防衛失敗）。 */
-  readonly pendingLoss: string;
 };
 
 export type SeatStats = {
@@ -90,12 +88,16 @@ const roundEvents = (events: readonly GameEvent[], round: number): GameEvent[] =
   return events.slice(start, end < 0 ? events.length : end);
 };
 
-const snapshot = (state: GameState, seat: number, d: GameData): RoundSnapshot => {
+/**
+ * state はラウンドを進める選択の直前の局面、after はその選択の後の局面である。襲撃の処理はラウンドを進める選択の中で
+ * 行われることがあるため、そのラウンドの出来事（使ったスペース・襲撃）は after から読む。
+ */
+const snapshot = (state: GameState, after: GameState, seat: number, d: GameData): RoundSnapshot => {
   const player = queries.playerOf(state, seat);
   const workers = queries.workerSummary(player, d);
   const buildings = Object.fromEntries(BUILDINGS.map((b) => [b, queries.buildingCount(player, b)])) as Record<Building, number>;
   const onBoard = BUILDINGS.reduce((sum, b) => sum + queries.buildingBreakdown(player, b).board, 0);
-  const events = roundEvents(state.events, state.round);
+  const events = roundEvents(after.events, state.round);
   const mine = events.filter((e) => 'player' in e && e.player === seat);
   const spaces = mine.flatMap((e) => (e.type === 'action' && !e.copied ? [`${e.action}.${e.tier}`] : []));
   const raid = mine.find((e): e is Extract<GameEvent, { type: 'raid' }> => e.type === 'raid');
@@ -128,7 +130,6 @@ const snapshot = (state: GameState, seat: number, d: GameData): RoundSnapshot =>
     bonusTile: player.bonusTile,
     raid: raid === undefined ? null : { result: raid.result, declared: raid.declared },
     raidPoints,
-    pendingLoss: player.pendingLosses.map((l) => `${l.kind === 'gold' ? '金' : '資材'}${l.amount}`).join('・'),
   };
 };
 
@@ -149,7 +150,7 @@ export const gameStats = (record: PlayRecord, d: GameData = GAME_DATA): GameStat
       break;
     }
     if (state.phase !== 'draft' && (next.round > state.round || next.phase === 'over')) {
-      for (let seat = 0; seat < n; seat += 1) rounds[seat]?.push(snapshot(state, seat, d));
+      for (let seat = 0; seat < n; seat += 1) rounds[seat]?.push(snapshot(state, next, seat, d));
     }
     state = next;
     replayed += 1;
@@ -217,8 +218,8 @@ export const ROUND_METRICS: readonly { readonly label: string; readonly value: (
   { label: '使ったスペース', value: (r) => list(r.spaces) },
   { label: 'パス順・ボーナスタイル', value: (r) => `${r.passRank ?? '-'}・${r.bonusTile ?? '-'}` },
   {
-    label: '襲撃（宣言/結果/点/損失）',
-    value: (r) => (r.raid === null ? '-' : `${r.raid.declared}/${r.raid.result}/${r.raidPoints}/${r.pendingLoss || 'なし'}`),
+    label: '襲撃（宣言/結果/点）',
+    value: (r) => (r.raid === null ? '-' : `${r.raid.declared}/${r.raid.result}/${r.raidPoints}`),
   },
 ];
 

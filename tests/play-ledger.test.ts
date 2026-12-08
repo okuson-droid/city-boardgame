@@ -60,6 +60,18 @@ describe('play:stats（指示書 2026-12-08 5-1）', () => {
     });
   });
 
+  it('襲撃の結果はラウンドを進める選択の中で処理されたものも各ラウンドに入る', () => {
+    // 指示書 2026-12-08 5-1（襲撃の結果と失点）。ゲーム18の分析で「-」になった不具合の再発防止
+    const record = recordOf(51);
+    const stats = gameStats(record);
+    let state: GameState = createGame(record.config, record.seed);
+    for (const m of record.moves) state = applyMove(state, m);
+    for (const seat of stats.seats) {
+      const raids = state.events.filter((e) => e.type === 'raid' && e.player === seat.seat).length;
+      expect(seat.rounds.filter((r) => r.raid !== null)).toHaveLength(raids);
+    }
+  });
+
   it('再生できない手のある記録は、再生できた手数までを返し、その旨を出す', () => {
     // 指示書 2026-12-08 5-1（いまのデータで再生できない記録）
     const record = recordOf(31);
