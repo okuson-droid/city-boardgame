@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { checkGameData, parseGameData, rawFromFiles, type DataFiles } from '../src/data/index.ts';
 import { selfPlayGame } from '../src/game/selfplay.ts';
 import { yieldToRunner } from './helpers/playout.ts';
+import { gameStats } from '../tools/play/stats.ts';
+import { readRecord } from '../tools/play/record.ts';
 
 const DIR = 'src/data';
 const liveFiles: DataFiles = Object.fromEntries(
@@ -36,3 +38,30 @@ describe('いまの src/data/ のデータ', () => {
     }, 300_000);
   }
 });
+
+describe('対局の記録（docs/playtest/）といまのデータ', () => {
+  it('いまのデータで最後まで再生できた記録の最終得点は、その対局の README の値と一致する', () => {
+    // 指示書 2026-12-08 知見の台帳 8（既存の記録）。データの版が違い再生できない記録は数えない。
+    const d = parseGameData(rawFromFiles(liveFiles));
+    const root = 'docs/playtest';
+    let checked = 0;
+    for (const dir of readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
+      const replays = join(root, dir, 'replays');
+      let files: string[];
+      try {
+        files = readdirSync(replays).filter((f) => f.endsWith('.json'));
+      } catch {
+        continue;
+      }
+      const readme = readFileSync(join(root, dir, 'README.md'), 'utf8');
+      for (const f of files) {
+        const stats = gameStats(readRecord(join(replays, f)), d);
+        if (stats.stoppedAt !== null || stats.seats.some((s) => s.final === null)) continue;
+        for (const s of stats.seats) expect(readme, `${dir}/${f} P${s.seat}`).toContain(String(s.final?.total));
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});
+

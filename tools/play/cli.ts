@@ -55,6 +55,8 @@ import {
   type CompactOptions,
 } from './compact.ts';
 import { measure } from './measure.ts';
+import { gameStats, statsMarkdown } from './stats.ts';
+import { ledgerCheck } from './ledger.ts';
 import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, writePlan } from './plan.ts';
 
 /** wait と --then-wait の既定の時間切れ（秒）。打ち手の道具の上限（約120秒）より短くする（指示書 2026-11-13 2-3）。 */
@@ -126,6 +128,8 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
   log [--from <手数>] [--seat <番号>]（--seat はその席の選択だけ）      記録の選択を、手数・選択したプレイヤー・ラベルとともに出す。
   score [--json]           終局していれば最終得点の内訳、していなければいま終わったときの見込み（終了時の能力を含む）を出す。
   measure                  記録を再生し、席ごとの出力量（従来の全文と既定の形）を数える（npm run -s play:measure -- --file <記録>）。
+  stats                    記録を再生し、席ごと・ラウンドごとの指標を表にする（npm run -s play:stats -- --file <記録> [--json]。分析役用）。
+  ledger-check             知見の台帳と配布物を検査する（npm run -s play:ledger-check [-- --dir <docs/playtest>]。分析役用）。
   --help                   この説明を出す。
 
 オンライン版の部屋で打つ（人がブラウザのオンライン版で遊ぶ部屋に、席として入る。局面は窓口が伏せた写しだけを使う）:
@@ -649,6 +653,15 @@ const run = (argv: readonly string[]): string | Promise<string> => {
     }
     case 'measure':
       return measure(load(path));
+    case 'stats': {
+      const stats = gameStats(load(path));
+      return args.flags.has('json') ? JSON.stringify(stats, null, 1) : statsMarkdown(stats);
+    }
+    case 'ledger-check': {
+      const violations = ledgerCheck(str(args, 'dir') ?? 'docs/playtest');
+      if (violations.length > 0) throw new PlayError(`台帳の検査で違反が ${violations.length} 件ある：\n${violations.join('\n')}`);
+      return '台帳の検査：違反なし';
+    }
     case 'log': {
       const record = load(path);
       const from = int(args, 'from') ?? 1;

@@ -26,6 +26,8 @@
     "accept:tutorial": "vite build && node --experimental-strip-types --no-warnings e2e/tutorial.ts",
     "play:build": "vite build --config tools/play/vite.config.ts",
     "play:measure": "node dist-play/cli.js measure",
+    "play:stats": "node dist-play/cli.js stats",
+    "play:ledger-check": "node dist-play/cli.js ledger-check",
     "play": "node -e \"require('fs').existsSync('dist-play/cli.js')||(console.error('dist-play/cli.js がない。先に npm run play:build を実行すること。'),process.exit(1))\" && node dist-play/cli.js"
   },
   "dependencies": {
