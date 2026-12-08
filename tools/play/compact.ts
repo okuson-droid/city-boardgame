@@ -776,7 +776,9 @@ export const refLines = (
       }
       case 'characters': {
         lines.push('== キャラクター');
-        const ids = [...state.players.map((p) => p.characterId).filter((c): c is string => c !== null), ...state.draftPool.characters];
+        // ドラフトの後は対局にいるキャラクターだけを出す（残った候補は選ばれないため。2026-12-08 の整理で ref の全文を約4KB 減らした）。
+        const pool = state.phase === 'draft' ? state.draftPool.characters : [];
+        const ids = [...state.players.map((p) => p.characterId).filter((c): c is string => c !== null), ...pool];
         for (const id of ids) {
           const owner = state.players.find((p) => p.characterId === id);
           const c = d.characters.find((x) => x.id === id);

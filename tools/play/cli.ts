@@ -99,7 +99,8 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
   move --dry-run <選択肢> ... [--or <選択肢> ...] [--seat <番号>]
       記録を変えずに下見する。1通りなら、起きた出来事・自分の増減の合計・得点の見込み（終了時の能力を含む）の増減・残る選択待ちを出す。
       --or で区切ると最大6通りを比べ、手順ごとに増減と見込みだけを出す（途中で選べない手順はその旨と何個目かを出す）。
-      乱数を消費する・非公開の情報が公開される選択（山札から引く・特別な市民カードの補充など）の手前と、選択待ちが他の席に移った後は下見しない。
+      乱数を消費する選択の手前と、選択待ちが他の席に移った後は下見しない。非公開の情報が公開された後（カードを引く・特別な市民カードの補充など）は、
+      公開されたものを伏せ、ID で指定した手だけ続けて下見する（番号での指定はそこで止める）。
   wait --seat <番号> [--round <ラウンド>] [--timeout <秒>] [--long] [--state] [--only <欄,...>] [--full]
       席の番が来るまで待ち（既定100秒。--long は570秒で、道具の時間切れを10分にして呼ぶ）、前回のその席の選択の後に起きたこと（他の席は手番ごとに1行）・狙いの知らせ・
       襲撃（ラウンドの最初の番だけ）・置かれたスペース・自分の要約1行・選択肢と注意を出す。選べない理由は前回から変わったときだけ。
@@ -112,9 +113,9 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
         ids（選択肢 ID の型）
       --card は文明カード（3桁）・特別な市民カード（2桁）・計画都市（PC…）の内容。
   resume --seat <番号> [--ref]
-      作り直した打ち手が最初に呼ぶ。第2ラウンド以降は、局面・手札の効果文・自分のキャラクターの能力・自分と場の特別な市民カードと
-      計画都市・手番順と狙い・いま終わったときの得点の見込み（終了時の能力を含む）を出す。第1ラウンドと --ref では、
-      ref の全文とその席のこれまでの手番ごとのまとめも出す。
+      作り直した打ち手が最初に呼ぶ。局面・手札の効果文・自分のキャラクターの能力・自分と場の特別な市民カードと
+      計画都市・手番順と狙い・いま終わったときの得点の見込み（終了時の能力を含む）を出す。第1ラウンドは選択肢 ID の型も出す。
+      --ref では ref の全文とその席のこれまでの手番ごとのまとめも出す。
   plan --seat <番号> [--set <狙い,...> | --clear]
       狙いを登録する（--set は上書き、最大8個）・一覧を出す・消す。置き場は記録と同じディレクトリの plan-P<席>.json（記録には入れない）。
       狙いの書き方：act:<アクション>:<段階>・sc:<特別な市民カードの番号>・bonus:<ボーナスタイルの番号>・plan:<計画都市の番号>。
@@ -616,10 +617,12 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       checkPlayer(record, seat, 'seat');
       const steps = logSteps(record);
       const state = stateOf(record);
-      // 第2ラウンド以降の既定は短い形（指示書 2026-11-13 2-2）。第1ラウンドと --ref は従来の全文。
-      if (effectiveRound(state) >= 2 && !args.flags.has('ref')) {
+      // 既定は短い形（指示書 2026-11-13 2-2）。--ref は ref の全文とこれまでの手番を含む従来の形。
+      // 第1ラウンドも短い形に選択肢 ID の型を足すだけにした（2026-12-08 の整理。従来は ref の全文 18KB を含み、打ち手は続けて ref を呼び直していた）。
+      if (!args.flags.has('ref')) {
         const plan = readPlan(planPath(path, seat));
-        return resumeBrief(state, seat, [...notices(path, state, seat, 'always'), ...planList(state, readPlan(planPath(path, seat)), seat).slice(plan.targets.length === 0 ? 1 : 0)]);
+        const first = effectiveRound(state) < 2 ? refLines(state, seat, ['ids']) : [];
+        return resumeBrief(state, seat, [...first, ...notices(path, state, seat, 'always'), ...planList(state, plan, seat).slice(plan.targets.length === 0 ? 1 : 0)]);
       }
       return resumeOutput(state, steps, seat, undefined, notices(path, state, seat, 'always'));
     }

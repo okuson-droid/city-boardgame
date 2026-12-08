@@ -35,7 +35,8 @@ CLAUDE.md から分けた開発の手引きの一部である（2026-11-11、指
 ## 待ちと引き継ぎの縮小（指示書 2026-11-13、decisions.md 3-7。ユーザー決定 2026-11-12「この下書きの通りに進めて」）
 
 - `wait` の既定（番が来たとき）は `compact.ts` の `waitOutput`：出来事（狙いの知らせを含む）・襲撃の行（ラウンドの最初の番だけ）・置かれたスペース・自分の要約1行・選択肢と注意。選べない理由は `unavailableFolded` で、前回の `wait` と同じなら「選べない N 件」の1行にする。襲撃の行を出したラウンドと選べない理由の署名は `plan-P<席>.json`（`raidShown`・`unavailable`）に持つ。`--state`・`--only`・`--json` は従来の局面全体。オンライン版は前回の内容を持たないため、襲撃の行と選べない理由を毎回出す。
-- `resume` は第2ラウンド以降の既定を `resumeBrief`（局面・手札・自分のキャラクターの能力・自分と場の特別な市民カードと計画都市・手番順と狙い・見込み）にする。第1ラウンドと `--ref` は従来の全文（`resumeOutput`）。
+- `resume` の既定は `resumeBrief`（局面・手札・自分のキャラクターの能力・自分と場の特別な市民カードと計画都市・手番順と狙い・見込み）。第1ラウンドはこれに選択肢 ID の型を足す。`--ref` は従来の全文（`resumeOutput`）。
+- 2026-12-08 の整理（ゲーム17の打ち手15体の書き起こしで、呼び出し423回・コマンドごとの出力量を数えた）：第1ラウンドの `resume` は `ref` の全文（18KB）を含み、打ち手は続けて `ref` を呼び直していたため、短い形に ID の型を足すだけにした（21KB→7.5KB）。`ref --only characters` はドラフトの後は対局にいるキャラクターだけを出す（`ref` の全文 18KB→15KB）。打ち手の文書は `strategy.md` を `knowledge-play.md` に統合し、手引き（`player-brief.md`）に起動の指示で毎回添えていた注意（版の違う知見の扱い・`--long`・終わりの報告）を入れた。
 - `move ... --seat N --then-wait [--round R] [--timeout 秒]`：適用後に選択待ちが他の席へ移ったら、`waitFor`（`wait` と共用）で番を待ち、「== 適用した選択」の後に `wait` の形を出す。`end`・`pass` は補わない。`online move --then-wait` も同じ。`wait`・`--then-wait` の `--long` は570秒まで待つ（ゲーム16の要望。打ち手は Bash の timeout を 600000 にして呼ぶ）。`--timeout` が優先する。
 - 福祉・教練の最上位の選び方（`actionChoice`）の ID は `infra:<上げる段数>`・`gold:<払う金>` である（ゲーム16で `count:<番号>` が段数と取り違えられた、2026-12-07）。それより前の記録・オンラインの部屋の `count:<番号>` は `canonicalMoveId`（engine.ts）が読み替え、`applyMove`・`stateOf`・`resolveSpec` が通す。
 - `resume` の既定の形は、収入がまだ入っていないとき（ドラフト中・ラウンド開始の処理の途中）に収入後の金・資材を1行出す（`incomeLine`）。`ref --only actions` の末尾に開拓の資材と置ける場所の行を出す（`pioneerRuleLine`）。
