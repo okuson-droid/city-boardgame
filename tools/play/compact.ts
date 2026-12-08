@@ -78,7 +78,9 @@ const pioneerRuleLine = (player: PlayerState | undefined, self: number, d: GameD
   const land = d.params.land;
   const extra = player === undefined ? land.mismatchExtraMaterials : mismatchExtraMaterials(d, player);
   const extraText = extra === land.mismatchExtraMaterials ? `${extra}` : `${extra}（P${self} は能力で${land.mismatchExtraMaterials}→${extra}）`;
-  return `開拓の資材: 土地タイル1枚につき${land.materialsPerTile}・マスの地形と違う種類を置くと1枚につき+${extraText}・段の軽減を引く（下限${land.minTotalMaterials}）。コストは置く枚数と種類をすべて選んだ時点で決まる｜置ける場所: 空きマスのうち、置き済みの土地タイルに隣り合うマス（置いた直後のタイルも数える）`;
+  const top = d.params.actions.pioneer.top;
+  const example = `例：最上位で地形どおり${top.maxTiles}枚は資材${Math.max(land.minTotalMaterials, top.maxTiles * land.materialsPerTile - top.materialDiscount)}`;
+  return `開拓の資材: 土地タイル1枚につき${land.materialsPerTile}・マスの地形と違う種類を置くと1枚につき+${extraText}・段の軽減は合計から1回引く（下限${land.minTotalMaterials}、${example}）。コストは置く枚数と種類をすべて選んだ時点で決まる｜置ける場所: 空きマスのうち、置き済みの土地タイルに隣り合うマス（置いた直後のタイルも数える）`;
 };
 
 export const parseRefSections = (spec: string): RefSection[] => {
@@ -695,7 +697,7 @@ export const eventTurnLines = (state: GameState, events: readonly GameEvent[], v
  */
 export const idLines = (d: GameData = GAME_DATA): string[] => [
   '== 選択肢 ID の型（1手番は行動から end まで1回の move に並べてよい。選択肢が1つしかない段は自動で飛ぶので書かない）',
-  `行動: act:<アクション>:<段階>（アクション ${ACTIONS.join('・')}／段階 ${TIERS.join('・')}）、手番を終える end、パス pass（続けて bonus:<番号>。最終ラウンドは無い）`,
+  `行動: act:<アクション>:<段階>（アクション ${ACTIONS.join('・')}／段階 ${TIERS.join('・')}）、手番を終える end、パス pass（続けて bonus:<番号>。最終ラウンドは選び直さないが、持っているタイルのパス時の点は入る）`,
   'ワーカーの内訳: temp:<臨時ワーカーの人数>（使える臨時ワーカーがいて内訳を選べるときだけ出る段）',
   '数を選ぶ段: count:<数>（開拓の枚数・輸入と輸出の回数・移住の人数・教練で軍事レベルを上げる数・傭兵団の金に替える数）',
   '福祉の上げる段数: infra:<段数>｜教練の最上位の払う金: gold:<金>',

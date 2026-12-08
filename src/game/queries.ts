@@ -207,11 +207,11 @@ export const describeActionSpace = (action: Action, tier: Tier, d: GameData = GA
     }
     case 'import': {
       const s = a.import[tier];
-      return `金${s.payGold}を払って資材${s.gainMaterials}を得る交換を、最大${s.maxTimes}回行う。${s.bonusMaterials > 0 ? `交換すると資材${s.bonusMaterials}を追加で得る。` : ''}`;
+      return `金${s.payGold}を払って資材${s.gainMaterials}を得る交換を、最大${s.maxTimes}回行う。${s.bonusMaterials > 0 ? `1回以上交換すると、資材${s.bonusMaterials}を追加で得る（交換の回数によらず1回）。` : ''}`;
     }
     case 'export': {
       const s = a.export[tier];
-      return `資材${s.payMaterials}を払って金${s.gainGold}を得る交換を、最大${s.maxTimes}回行う。${s.bonusGold > 0 ? `交換すると金${s.bonusGold}を追加で得る。` : ''}`;
+      return `資材${s.payMaterials}を払って金${s.gainGold}を得る交換を、最大${s.maxTimes}回行う。${s.bonusGold > 0 ? `1回以上交換すると、金${s.bonusGold}を追加で得る（交換の回数によらず1回）。` : ''}`;
     }
     case 'drill': {
       const s = a.drill[tier];
