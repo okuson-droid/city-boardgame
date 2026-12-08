@@ -246,7 +246,7 @@ export const statsMarkdown = (stats: GameStats): string => {
     lines.push(row(['基礎得点', ...seats.map((s) => String(s.final?.base))]));
     const axes = Object.keys(seats[0]?.final?.axes ?? {});
     for (const axis of axes) lines.push(row([`軸 ${axis}`, ...seats.map((s) => String(s.final?.axes[axis] ?? 0))]));
-    lines.push(row(['残った金・資材', ...seats.map((s) => `${s.final?.gold}・${s.final?.materials}`)]));
+    lines.push(row(['終了時の金・資材（最後の生産の後）', ...seats.map((s) => `${s.final?.gold}・${s.final?.materials}`)]));
     lines.push(
       row(['得点トラックの出どころ', ...seats.map((s) => list((s.final?.scoreSources ?? []).map((x) => `${x.source}：${x.points}`)))]),
     );
