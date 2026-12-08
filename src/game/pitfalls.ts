@@ -6,7 +6,7 @@
 
 import { GAME_DATA } from '../data/index.ts';
 import type { GameData } from '../data/types.ts';
-import { buildingCount, usableRegular, usableTemp } from './core.ts';
+import { buildingCount, tokenBudget, usableRegular, usableTemp } from './core.ts';
 import { applyMove, getOptions } from './engine.ts';
 import { hiddenFuture } from './history.ts';
 import { conversionLabel, terrainLabel } from './labels.ts';
@@ -189,6 +189,26 @@ const officeConvert: Rule = {
 // 4. 残したままのパス：使えるワーカーが残っているときのパス
 // ---------------------------------------------------------------------------
 
+/** フリーアクション・能力のうち、軍事力トークンが増える選択肢（1段の選択を挟むものは、そのどれかで増えれば数える）。 */
+const tokenGainers = (ctx: Context): string[] => {
+  const index = ctx.player.index;
+  const gained = (x: GameState): boolean => (playerIn(x, index)?.militaryTokens ?? 0) > ctx.player.militaryTokens;
+  return ctx.options
+    .filter((o) => o.id.startsWith('free:') || o.id.startsWith('ability:'))
+    .filter((o) => {
+      const s = ctx.apply([o.id]);
+      if (s === null) return false;
+      if (gained(s)) return true;
+      const top = topOf(s);
+      if (top === undefined || !('player' in top) || top.player !== index) return false;
+      return getOptions(s, ctx.d).some((sub) => {
+        const t = ctx.apply([sub.id], s);
+        return t !== null && gained(t);
+      });
+    })
+    .map((o) => o.id);
+};
+
 const passLeftover: Rule = {
   kind: 'passLeftover',
   tasks: ['turn'],
@@ -200,6 +220,19 @@ const passLeftover: Rule = {
     const out: Pitfall[] = [];
     if (regular + temp > 0) {
       out.push({ kind: 'passLeftover', options: ['pass'], text: `パスすると通常ワーカー${regular}人・臨時ワーカー${temp}人が使われずに残る` });
+    }
+    // 襲撃の宣言の場面ではフリーアクション・能力を使えない（engine.ts の raidOptions）。防衛に足りず、トークンを得る手がいま
+    // 選べるなら、パスの前に使うよう知らせる（ゲーム20の観察）。
+    const need = raidNeed(ctx.state, ctx.player).defense;
+    if (need > tokenBudget(ctx.d, ctx.player)) {
+      const gainers = tokenGainers(ctx);
+      if (gainers.length > 0) {
+        out.push({
+          kind: 'passLeftover',
+          options: ['pass'],
+          text: `防衛に軍事力トークン${need}個が要るが、いま払えるのは${tokenBudget(ctx.d, ctx.player)}個。襲撃の宣言ではフリーアクション・能力を使えないため、トークンを得る手（${numbers(ctx, gainers)}番）はパスの前に使う`,
+        });
+      }
     }
     if (lastRound) {
       const convs = ctx.d.params.freeActions.conversions.filter((c) => ctx.options.some((o) => o.id === `free:${c.id}` || o.id.startsWith(`free:${c.id}:`)));

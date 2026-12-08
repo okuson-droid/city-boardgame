@@ -319,6 +319,28 @@ describe('落とし穴の注意（指示書 2026-11-12 2-3）', () => {
     expect([...kinds].sort()).toEqual(['forcedBuild', 'natureBreak', 'officeConvert', 'passLeftover', 'raidRepel']);
   }, 300_000);
 
+  it('パスの前のトークン：防衛に足りないときにトークンを得る手を挙げ、挙げた手はトークンを増やす（ゲーム20の観察）', () => {
+    // rules.md v0.8 7-4（襲撃の宣言）、19-3-2。宣言の場面ではフリーアクションを使えない（engine.ts raidOptions）
+    let seen = 0;
+    for (const { state, items } of all()) {
+      const seat = decider(state) ?? 0;
+      const player = state.players[seat];
+      if (player === undefined) continue;
+      for (const p of items) {
+        const m = /^防衛に軍事力トークン(\d+)個が要るが、いま払えるのは(\d+)個。.*（([\d・]+)番）/.exec(p.text);
+        if (m === null) continue;
+        seen += 1;
+        expect(p.options).toEqual(['pass']);
+        expect(Number(m[1])).toBe(queries.raidNeed(state, player).defense);
+        expect(Number(m[1])).toBeGreaterThan(Number(m[2]));
+        const options = getOptions(state);
+        const ids = (m[3] ?? '').split('・').map((n) => options[Number(n) - 1]?.id ?? '');
+        for (const id of ids) expect(id.startsWith('free:') || id.startsWith('ability:')).toBe(true);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('先を見せない規則に当たる選択肢について注意を出さない', () => {
     for (const { state, items } of all()) {
       for (const p of items) for (const id of p.options) expect(hiddenFuture(state, applyMove(state, id))).toBeNull();
@@ -391,6 +413,7 @@ describe('落とし穴の注意（指示書 2026-11-12 2-3）', () => {
       for (const p of ps) {
         seen += 1;
         const m = /通常ワーカー(\d+)人・臨時ワーカー(\d+)人/.exec(p.text);
+        if (p.text.startsWith('防衛に軍事力トークン')) continue;
         if (m === null) {
           expect(p.text).toContain(`最終ラウンド：金${player.gold}・資材${player.materials}`);
           continue;
