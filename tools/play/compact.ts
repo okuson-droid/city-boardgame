@@ -537,7 +537,7 @@ export const selfSummary = (state: GameState, seat: number): string => {
   const p = state.players[seat];
   if (p === undefined) return '';
   const w = queries.workerSummary(p);
-  return `自分 P${seat}: 金${p.gold} 資材${p.materials} 生産 金${p.goldProduction}・資材${p.materialProduction} トークン${p.militaryTokens}｜ワーカー 通常${w.regularUsable}・臨時${w.tempUsable}｜軍事Lv${p.militaryLevel} インフラLv${p.infraLevel}｜得点トラック${p.score}`;
+  return `自分 P${seat}: 金${p.gold} 資材${p.materials} 生産 金${p.goldProduction}・資材${p.materialProduction} トークン${p.militaryTokens}｜ワーカー 通常${w.regularUsable}・臨時${w.tempUsable}（上限${w.tempMax}${w.tempLocked > 0 ? `、この手番に得た${w.tempLocked}は使えない` : ''}）｜軍事Lv${p.militaryLevel} インフラLv${p.infraLevel}｜得点トラック${p.score}`;
 };
 
 // ---------------------------------------------------------------------------
@@ -769,6 +769,7 @@ export const refLines = (
             `${track === 'military' ? '軍事' : 'インフラ'}${lv === null ? '' : `（自分 Lv${lv}）`}: ${t.rewards.map((r) => `Lv${r.level} ${r.text}`).join('｜')}｜上限${t.max}を超える上昇は1回${t.overflowPoints}点`,
           );
         }
+        lines.push('到達報酬・遠征の報酬で置く土地タイルは、効果文に任意の種類とない限り、置くマスの地形どおりの種類になる（資材は要らない。マスボーナスは入る）');
         break;
       }
       case 'expedition': {

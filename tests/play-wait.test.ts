@@ -1,6 +1,7 @@
 // wait・resume の既定の出力の縮小と move --then-wait の検査（指示書 2026-11-13 待ちと引き継ぎの縮小 3）。
 // ルールと数値は変えない。表示の形と、非公開情報（rules.md v0.8 19-6-1）を守っていることを確かめる。
 
+import { DATA_VERSION } from '../src/data/index.ts';
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
@@ -120,11 +121,13 @@ describe('resume の短い形（指示書 2026-11-13 2-2）', () => {
 describe('move --then-wait（指示書 2026-11-13 2-3）', () => {
   // CLI の入出力を通して確かめる。dist-play/cli.js（npm run play:build）が無ければ飛ばす。
   const cli = join(process.cwd(), 'dist-play/cli.js');
-  it.skipIf(!existsSync(cli))('選択待ちが同じ席なら従来の move の出力、他の席に移って時間切れなら待ちの文を出し、記録は move と同じに変わる', () => {
+  it.skipIf(!existsSync(cli))('選択待ちが同じ席なら従来の move の出力、他の席に移って時間切れなら待ちの文を出し、記録は move と同じに変わる', (ctx) => {
     const dir = mkdtempSync(join(tmpdir(), 'then-wait-'));
     const file = join(dir, 'game.json');
     const run = (args: string[]): string => execFileSync('node', [cli, ...args, '--file', file], { encoding: 'utf8' });
     run(['new', '--players', '3', '--seed', '95']);
+    // dist-play/cli.js はいまの src/data/ で、テストは固定したデータで動く。版が違えば同じ記録を再生できないため飛ばす。
+    if ((JSON.parse(readFileSync(file, 'utf8')) as PlayRecord).dataVersion !== DATA_VERSION) ctx.skip();
     // ドラフトを進めて、最初の手番の行動を選ぶ場面まで（選択待ちの席が選ぶ）。
     for (let i = 0; i < 40; i += 1) {
       const rec = JSON.parse(readFileSync(file, 'utf8')) as PlayRecord;
