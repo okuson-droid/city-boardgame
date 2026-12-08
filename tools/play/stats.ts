@@ -247,7 +247,7 @@ export const statsMarkdown = (stats: GameStats): string => {
     for (const axis of axes) lines.push(row([`軸 ${axis}`, ...seats.map((s) => String(s.final?.axes[axis] ?? 0))]));
     lines.push(row(['残った金・資材', ...seats.map((s) => `${s.final?.gold}・${s.final?.materials}`)]));
     lines.push(
-      row(['得点トラックの出どころ', ...seats.map((s) => list((s.final?.scoreSources ?? []).map((x) => `${x.source}${x.points}`)))]),
+      row(['得点トラックの出どころ', ...seats.map((s) => list((s.final?.scoreSources ?? []).map((x) => `${x.source}：${x.points}`)))]),
     );
   } else {
     lines.push('', '終局していないため、最終得点は出さない。');
