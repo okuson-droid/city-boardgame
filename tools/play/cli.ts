@@ -309,7 +309,7 @@ const notices = (recordPath: string, state: GameState, seat: number, withOrder: 
   const order = withOrder === 'never' ? null : orderLine(state, seat);
   const showOrder = order !== null && (withOrder === 'always' || plan.orderShown !== state.round);
   const next = { ...notice.plan, orderShown: showOrder ? state.round : plan.orderShown, ...(plan.goals === undefined ? {} : { goals: goals.goals }) };
-  if (plan.targets.length > 0 || showOrder || goals.goals.length > 0) writePlan(path, next);
+  if (plan.targets.length > 0 || showOrder || (plan.goals ?? []).length > 0) writePlan(path, next);
   return [...(showOrder && order !== null ? [order] : []), ...notice.lines, ...goals.lines];
 };
 

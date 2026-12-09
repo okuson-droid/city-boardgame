@@ -152,7 +152,6 @@ const changedCells = (state: GameState, seat: number, before: GoalMemo, after: G
 const goalChange = (state: GameState, seat: number, g: GoalEntry, now: GoalMemo, d: GameData): { line: string; priority: number }[] => {
   const was = g.memo;
   const out: { line: string; priority: number }[] = [];
-  if (g.kind === 'planned' && now.claims.includes(seat)) return [];
   if (now.missing === null && was.missing !== null) {
     const fit = fitNow(state, seat, g, d);
     const alt =
@@ -190,10 +189,15 @@ const goalChange = (state: GameState, seat: number, g: GoalEntry, now: GoalMemo,
 /** 前回の出力から変化があった目標の行（3行まで）と、更新した目標（指示書 2026-12-09 2-3）。 */
 export const goalNotices = (state: GameState, seat: number, goals: readonly GoalEntry[], d: GameData = GAME_DATA): { lines: string[]; goals: GoalEntry[] } => {
   const changes: { line: string; priority: number }[] = [];
-  const next = goals.map((g) => {
+  const next = goals.flatMap((g) => {
     const now = memoOf(state, seat, g, d);
+    // 自分が達成した計画都市は予約も要らないため、知らせて登録から外す（ゲーム21で、達成済みの目標が残り打ち手が登録し直していた）。
+    if (g.kind === 'planned' && now.claims.includes(seat)) {
+      changes.push({ line: `${g.card} を${now.claims.indexOf(seat) + 1}位で達成した。登録から外した（次は show --only goals）`, priority: 1 });
+      return [];
+    }
     changes.push(...goalChange(state, seat, g, now, d));
-    return { ...g, memo: now };
+    return [{ ...g, memo: now }];
   });
   const sorted = changes.sort((a, b) => a.priority - b.priority).map((c) => c.line);
   const lines =
@@ -281,6 +285,9 @@ export const goalsSection = (state: GameState, seat: number, goals: readonly Goa
       }
       lines.push(...fitLines(s.fits, all, '      ', `  組${s.set} `));
     }
+    // +N 点は公園の点の増分である。ほかの組と土地を共有する置き方では、その組の数え直しを引いた差になる（ゲーム21の要望）。
+    if (park.sets.some((s) => s.fits.some((f) => f.gain !== undefined && f.gain < s.points)))
+      lines.push('  （+N点が組の点より小さい置き方は、土地を共有するほかの組を数えなくなる分を引いた増分）');
     if (park.oneTile.length > 0) lines.push(`  あと1枚で増える：${park.oneTile.map((t) => `${t.cell} に${queries.terrainLabel(t.terrain)}（+${t.gain}点）`).join('・')}`);
   }
   lines.push(goals.length === 0 ? '登録：なし（plan --seat <席> --goal PC01#1,park:2#1 で最大3件）' : `登録：${goals.map((g) => g.id).join('・')}（plan --seat <席> で一覧）`);

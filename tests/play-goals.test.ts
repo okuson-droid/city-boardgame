@@ -241,6 +241,12 @@ describe('目標の知らせ（指示書 2026-12-09 2-3）', () => {
     expect(third.lines.some((l) => l.includes('宣言できる'))).toBe(true);
     expect(goalNotices(done, seat, third.goals).lines).toEqual([]);
     expect(third.lines.length).toBeLessThanOrEqual(3);
+    // 自分が宣言して達成したら、知らせて登録から外す（ゲーム21の観察）
+    const declared = clone(done);
+    declared.plannedCityClaims[progress.card] = [seat];
+    const fourth = goalNotices(declared, seat, third.goals);
+    expect(fourth.lines).toContain(`目標：${progress.card} を1位で達成した。登録から外した（次は show --only goals）`);
+    expect(fourth.goals).toEqual([]);
     // 3件の目標が同時に変わっても3行まで
     const many = [...goals, ...goals, ...goals].map((g, i) => ({ ...g, id: `${g.id}-${i}` }));
     expect(goalNotices(claimed, seat, many).lines.length).toBeLessThanOrEqual(3);
