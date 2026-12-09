@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GAME_DATA } from '../src/data/index.ts';
+import { regularWorkerCap } from '../src/game/core.ts';
 import {
   applyMove,
   decider,
@@ -316,8 +317,37 @@ describe('落とし穴の注意（指示書 2026-11-12 2-3）', () => {
       expect(pitfallLines(items).length).toBeLessThanOrEqual(5);
       for (const p of items) kinds.add(p.kind);
     }
+    // 上限での移住（G24 で足した）は乱択で現れるかどうかが局面しだいのため、ここでは数えない（次の検査で確かめる）。
+    kinds.delete('migrationCap');
     expect([...kinds].sort()).toEqual(['forcedBuild', 'natureBreak', 'officeConvert', 'passLeftover', 'raidRepel']);
   }, 300_000);
+
+  it('上限での移住：通常ワーカーが上限のときだけ、通常ワーカーを得る移住の行動に注意を出す（G21〜G24 の観察）', () => {
+    // rules.md v0.8 6-1-6（何も得られない移住は選べない）。資材を得る移住は上限でも選べる（ユーザー決定 2026-11-07）
+    let atCap = 0;
+    let below = 0;
+    for (const { state, items } of all()) {
+      const task = state.stack[state.stack.length - 1];
+      if (task?.t !== 'turn') continue;
+      const player = state.players[task.player];
+      if (player === undefined) continue;
+      const ids = getOptions(state).map((o) => o.id).filter((id) => id.startsWith('act:migration:'));
+      const target = ids.filter((id) => (GAME_DATA.params.actions.migration[id.split(':')[2] as 'normal'].regularWorkers ?? 0) > 0);
+      if (target.length === 0) continue;
+      const warned = items.filter((p) => p.kind === 'migrationCap');
+      if (player.regularWorkers >= regularWorkerCap(GAME_DATA, player)) {
+        atCap += 1;
+        expect(warned).toHaveLength(1);
+        expect(warned[0]?.options).toEqual(target);
+        expect(warned[0]?.text).toMatch(/上限\d+人に達しており、移住で通常ワーカーは増えない/);
+      } else {
+        below += 1;
+        expect(warned).toHaveLength(0);
+      }
+    }
+    expect(atCap).toBeGreaterThan(0);
+    expect(below).toBeGreaterThan(0);
+  });
 
   it('パスの前のトークン：防衛に足りないときにトークンを得る手を挙げ、挙げた手はトークンを増やす（ゲーム20の観察）', () => {
     // rules.md v0.8 7-4（襲撃の宣言）、19-3-2。宣言の場面ではフリーアクションを使えない（engine.ts raidOptions）

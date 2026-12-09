@@ -6,7 +6,7 @@
 
 import { GAME_DATA } from '../data/index.ts';
 import type { Building, GameData, Terrain } from '../data/types.ts';
-import { buildingCount, tokenBudget, usableRegular, usableTemp } from './core.ts';
+import { buildingCount, regularWorkerCap, tokenBudget, usableRegular, usableTemp } from './core.ts';
 import { applyMove, getOptions } from './engine.ts';
 import { hiddenFuture } from './history.ts';
 import { buildingLabel, conversionLabel, terrainLabel } from './labels.ts';
@@ -14,7 +14,7 @@ import { currentRaidCard, describeRaidOutcomes, natureParkPoints, raidNeed } fro
 import { targetOf } from './targets.ts';
 import type { GameState, Option, PlayerState, Task } from './types.ts';
 
-export const PITFALL_KINDS = ['natureBreak', 'goalBreak', 'raidRepel', 'officeConvert', 'passLeftover', 'forcedBuild'] as const;
+export const PITFALL_KINDS = ['natureBreak', 'goalBreak', 'raidRepel', 'officeConvert', 'passLeftover', 'forcedBuild', 'migrationCap'] as const;
 export type PitfallKind = (typeof PITFALL_KINDS)[number];
 
 export type Pitfall = {
@@ -328,8 +328,34 @@ const forcedBuild: Rule = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// 7. 上限での移住：通常ワーカーが上限のときの、通常ワーカーを得る移住の行動
+//    （G21 で2回、G23・G24 で各1回、上限のまま移住・通常を打って資材1だけを得た）
+// ---------------------------------------------------------------------------
+
+const migrationCap: Rule = {
+  kind: 'migrationCap',
+  tasks: ['turn'],
+  check: (ctx) => {
+    const cap = regularWorkerCap(ctx.d, ctx.player);
+    if (ctx.player.regularWorkers < cap) return [];
+    const hit = ctx.options.filter((o) => {
+      const [kind, action, tier] = o.id.split(':');
+      if (kind !== 'act' || action !== 'migration') return false;
+      const spec = ctx.d.params.actions.migration[tier as keyof GameData['params']['actions']['migration']];
+      return spec !== undefined && spec.regularWorkers > 0;
+    });
+    if (hit.length === 0) return [];
+    return [{
+      kind: 'migrationCap',
+      options: hit.map((o) => o.id),
+      text: `通常ワーカーは${ctx.player.regularWorkers}人で上限${cap}人に達しており、移住で通常ワーカーは増えない（${numbers(ctx, hit.map((o) => o.id))}番）`,
+    }];
+  },
+};
+
 /** 型の一覧。表示はこの順に並べる。 */
-export const PITFALL_RULES: readonly Rule[] = [natureBreak, goalBreak, raidRepel, officeConvert, passLeftover, forcedBuild];
+export const PITFALL_RULES: readonly Rule[] = [natureBreak, goalBreak, raidRepel, officeConvert, passLeftover, forcedBuild, migrationCap];
 
 /**
  * いまの選択待ちに対する注意。選択待ちがない・終局した局面では空。
