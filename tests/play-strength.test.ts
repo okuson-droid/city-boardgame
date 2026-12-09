@@ -513,7 +513,7 @@ describe('狙いの登録と知らせ（指示書 2026-11-12 2-4）', () => {
     const claimed = structuredClone(last);
     claimed.plannedCityClaims[id] = [1];
     const notice = planNotice(claimed, planned, seat);
-    const rest = queries.plannedCityRemaining(claimed, id);
+    const rest = queries.plannedCityRemaining(claimed, id, GAME_DATA);
     expect(notice.lines).toEqual([`狙い：${GAME_DATA.plannedCityCards.find((c) => c.id === id)?.name}（${id}）：P1 が1位で達成（残り ${rest.map((r) => `${r.rank}位${r.points}点`).join('・')}）`]);
     expect(planNotice(claimed, notice.plan, seat).lines).toEqual([]);
     for (const l of planList(last, planned, seat)) expectNoLeak(l, last, seat);

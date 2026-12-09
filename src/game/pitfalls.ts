@@ -5,16 +5,16 @@
 // 注意は事実（数値とその変化）だけを書き、どの手が良いかの助言を書かない。カードやキャラクターごとの分岐を書かない。
 
 import { GAME_DATA } from '../data/index.ts';
-import type { GameData } from '../data/types.ts';
+import type { Building, GameData, Terrain } from '../data/types.ts';
 import { buildingCount, tokenBudget, usableRegular, usableTemp } from './core.ts';
 import { applyMove, getOptions } from './engine.ts';
 import { hiddenFuture } from './history.ts';
-import { conversionLabel, terrainLabel } from './labels.ts';
+import { buildingLabel, conversionLabel, terrainLabel } from './labels.ts';
 import { currentRaidCard, describeRaidOutcomes, natureParkPoints, raidNeed } from './queries.ts';
 import { targetOf } from './targets.ts';
 import type { GameState, Option, PlayerState, Task } from './types.ts';
 
-export const PITFALL_KINDS = ['natureBreak', 'raidRepel', 'officeConvert', 'passLeftover', 'forcedBuild'] as const;
+export const PITFALL_KINDS = ['natureBreak', 'goalBreak', 'raidRepel', 'officeConvert', 'passLeftover', 'forcedBuild'] as const;
 export type PitfallKind = (typeof PITFALL_KINDS)[number];
 
 export type Pitfall = {
@@ -27,6 +27,23 @@ export type Pitfall = {
   readonly text: string;
 };
 
+/**
+ * 全体の目標の予約（指示書 2026-12-09 長期目標 2-2・2-4）。登録した当てはめのマスと、そのマスに置く予定のもの。
+ * 計画都市は「このマスにこの建物（この種類の土地タイル）」、自然公園は「このマスに建てない（この種類の土地タイル）」。
+ * 予約は対話プレイのコマンドが読んで渡す。src/game/ はファイルを読まない。
+ */
+export type Reservation = {
+  readonly seat: number;
+  /** 表示名（「PC01」「公園の組2」）。 */
+  readonly goal: string;
+  readonly kind: 'planned' | 'park';
+  readonly cell: string;
+  /** 置く土地タイルの種類（指定なしは null）。 */
+  readonly terrain: Terrain | null;
+  /** 建てる建物の種類（計画都市の「任意の建物」と自然公園は null）。 */
+  readonly building: Building | null;
+};
+
 /** 選択肢を1つ（必要なら続けて数個）適用した写し。先を見せない規則に当たれば null。 */
 type Apply = (ids: readonly string[], from?: GameState) => GameState | null;
 
@@ -37,6 +54,8 @@ type Context = {
   readonly options: readonly Option[];
   readonly apply: Apply;
   readonly d: GameData;
+  /** 選択待ちの席の予約。 */
+  readonly reservations: readonly Reservation[];
 };
 
 type Rule = {
@@ -95,6 +114,38 @@ const natureBreak: Rule = {
       options: e.ids,
       text: `${e.cells.join('・')} に${verb}と自然公園 ${before}→${now}点（${numbers(ctx, e.ids)}番）`,
     }));
+  },
+};
+
+// ---------------------------------------------------------------------------
+// 1-2. 全体の目標の予約を崩す：予約したマスに予約と違う建物・土地タイルを置く、自然公園の予約のマスに建てる選択肢
+// （指示書 2026-12-09 長期目標 2-4）。選択肢 ID の建物・土地の種類と予約を比べるだけで、局面は適用しない。
+// ---------------------------------------------------------------------------
+
+const goalBreak: Rule = {
+  kind: 'goalBreak',
+  tasks: ['build', 'placeTiles'],
+  check: (ctx) => {
+    if (ctx.reservations.length === 0) return [];
+    const byText = new Map<string, string[]>();
+    for (const o of ctx.options) {
+      const target = targetOf(o);
+      if (target?.kind !== 'cell' || target.variant === null) continue;
+      for (const r of ctx.reservations) {
+        if (r.cell !== target.cell) continue;
+        let what: string | null = null;
+        if (target.variantKind === 'building') {
+          if (r.kind === 'park') what = '';
+          else if (r.building !== null && r.building !== target.variant) what = `${buildingLabel(r.building)}の`;
+        } else if (target.variantKind === 'terrain' && r.terrain !== null && r.terrain !== target.variant) {
+          what = `${terrainLabel(r.terrain)}の`;
+        }
+        if (what === null) continue;
+        const text = `${r.cell} は ${r.goal} の${what}予約`;
+        byText.set(text, [...(byText.get(text) ?? []), o.id]);
+      }
+    }
+    return [...byText].map(([text, ids]) => ({ kind: 'goalBreak', options: ids, text: `${text}（${numbers(ctx, ids)}番）` }));
   },
 };
 
@@ -278,13 +329,13 @@ const forcedBuild: Rule = {
 };
 
 /** 型の一覧。表示はこの順に並べる。 */
-export const PITFALL_RULES: readonly Rule[] = [natureBreak, raidRepel, officeConvert, passLeftover, forcedBuild];
+export const PITFALL_RULES: readonly Rule[] = [natureBreak, goalBreak, raidRepel, officeConvert, passLeftover, forcedBuild];
 
 /**
  * いまの選択待ちに対する注意。選択待ちがない・終局した局面では空。
  * 選択肢を適用した写しのうち、乱数を消費した・非公開情報を公開したもの（hiddenFuture）は比べない。
  */
-export const pitfalls = (state: GameState, d: GameData = GAME_DATA): Pitfall[] => {
+export const pitfalls = (state: GameState, d: GameData = GAME_DATA, reservations: readonly Reservation[] = []): Pitfall[] => {
   const task = topOf(state);
   if (task === undefined || state.phase === 'over' || !('player' in task)) return [];
   const player = playerIn(state, task.player);
@@ -311,8 +362,26 @@ export const pitfalls = (state: GameState, d: GameData = GAME_DATA): Pitfall[] =
     }
     return s;
   };
-  const ctx: Context = { state, task, player, options, apply, d };
-  return PITFALL_RULES.filter((r) => r.tasks === null || r.tasks.includes(task.t)).flatMap((r) => r.check(ctx));
+  const ctx: Context = { state, task, player, options, apply, d, reservations: reservations.filter((r) => r.seat === task.player) };
+  return mergeGoalBreaks(PITFALL_RULES.filter((r) => r.tasks === null || r.tasks.includes(task.t)).flatMap((r) => r.check(ctx)));
+};
+
+/**
+ * 予約の注意が自然公園を崩す注意と同じ選択肢に重なるときは、自然公園の行に予約の文を足して1行にまとめる（指示書 2026-12-09 2-4）。
+ * 例：「E5 に建てると自然公園 8→5点（3番）。E5 は公園の組2の予約」。
+ */
+const mergeGoalBreaks = (items: readonly Pitfall[]): Pitfall[] => {
+  const out = items.map((p) => ({ ...p }));
+  const merged = new Set<number>();
+  out.forEach((g, gi) => {
+    if (g.kind !== 'goalBreak') return;
+    const ni = out.findIndex((n) => n.kind === 'natureBreak' && n.options.some((id) => g.options.includes(id)));
+    const n = out[ni];
+    if (n === undefined) return;
+    out[ni] = { ...n, options: [...new Set([...n.options, ...g.options])], text: `${n.text}。${g.text.replace(/（[\d・]+番）$/, '')}` };
+    merged.add(gi);
+  });
+  return out.filter((_, i) => !merged.has(i));
 };
 
 /** 注意の行（1回の出力で max 行まで、越える分は「ほか N 件」）。 */

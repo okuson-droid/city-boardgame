@@ -57,7 +57,8 @@ import {
 import { measure } from './measure.ts';
 import { gameStats, statsMarkdown } from './stats.ts';
 import { ledgerCheck } from './ledger.ts';
-import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, writePlan } from './plan.ts';
+import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, writePlan, type PlanFile } from './plan.ts';
+import { goalBriefLines, goalNotices, parseGoals, reservationsOf } from './goals.ts';
 
 /** wait と --then-wait の既定の時間切れ（秒）。打ち手の道具の上限（約120秒）より短くする（指示書 2026-11-13 2-3）。 */
 const WAIT_TIMEOUT = 100;
@@ -86,7 +87,8 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
       局面と、選択待ちのプレイヤーの選択肢を出す。番号はプレイヤー番号（0始まり）。--as がなければ --seat の席が視点。
       --as は視点（省略時は選択待ちのプレイヤー、all はすべての手札を見る分析用）。--board は個人ボードの地図も出す。
       --only は指定した欄だけを詳しい形で出す。欄：progress（進行）・raid（襲撃）・actions（アクションボード）・shared（共有の場）・
-        self（自分）・hand（手札、効果文つき）・others（他のプレイヤー）・board（個人ボード）・events（出来事）・options（選択肢、畳まない）
+        self（自分）・hand（手札、効果文つき）・others（他のプレイヤー）・board（個人ボード）・events（出来事）・options（選択肢、畳まない）・
+        goals（全体の目標の候補：計画都市ごとの足りない数と近い置き方・自然公園の組。--all で上限なし。plan --goal で登録する ID を添える）
       --full は従来の全文（--player はそのプレイヤーの詳細、--full と同じく全文で出す）。--brief は受け付けるが何もしない。
   move <選択肢> [<選択肢> ...] [--seat <番号>] [--only <欄,...>] [--full]
       選択肢 ID か、いまの選択肢の番号（1始まり）を順に適用する。1つでも選べなければ記録を変えずに失敗し、その段の選択肢の ID を2行目に出す。
@@ -94,13 +96,15 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
       選択肢の後に、選べないアクション・建物・遠征の報酬とその理由を出す。遠征の報酬には確定時に払う軍事力トークンを添える。
       --seat を付けると、選択待ちがその席でなければ記録を変えずに失敗する（席ごとに別の打ち手が打つとき）。
       選択肢の後の「注意：」の行は、過去に失点になった型（自然公園を崩す・撃退を選べる・役所の変換が出ない・残したままのパス・
-      選ばずに済ませられない建設）に当たる選択肢の事実である（5行まで）。登録した狙いが変われば、出来事の後に「狙い：」の行が出る。
+      選ばずに済ませられない建設・全体の目標の予約のマスを崩す）に当たる選択肢の事実である（5行まで）。登録した狙いが変われば、出来事の後に「狙い：」の行が出る。
+      全体の目標が進んだ・他の席が先に達成した・近づいた・崩れた・宣言できるようになったときは「目標：」の行が出る（3行まで、変化のあったものだけ）。
   move <選択肢> ... --seat <番号> --then-wait [--round <ラウンド>] [--timeout <秒>] [--long]
       適用した後、選択待ちが他の席に移ったら、そのまま番を待って wait と同じ形で出す（手番の終わり・番待ち・次の手を1回にする）。
       end・pass は補わない（並べること）。
   move --dry-run <選択肢> ... [--or <選択肢> ...] [--seat <番号>]
       記録を変えずに下見する。1通りなら、起きた出来事・自分の増減の合計・得点の見込み（終了時の能力を含む）の増減・残る選択待ちを出す。
       --or で区切ると最大6通りを比べ、手順ごとに増減と見込みだけを出す（途中で選べない手順はその旨と何個目かを出す）。
+      全体の目標を登録していれば、足りない数が変わる目標を「目標：PC01 あと3→2」の形で添える（--or では手順の行の末尾）。
       乱数を消費する選択の手前と、選択待ちが他の席に移った後は下見しない。非公開の情報が公開された後（カードを引く・特別な市民カードの補充など）は、
       公開されたものを伏せ、ID で指定した手だけ続けて下見する（番号での指定はそこで止める）。
   wait --seat <番号> [--round <ラウンド>] [--timeout <秒>] [--long] [--state] [--only <欄,...>] [--full]
@@ -118,11 +122,13 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
       作り直した打ち手が最初に呼ぶ。局面・手札の効果文・自分のキャラクターの能力・自分と場の特別な市民カードと
       計画都市・手番順と狙い・いま終わったときの得点の見込み（終了時の能力を含む）を出す。第1ラウンドは選択肢 ID の型も出す。
       --ref では ref の全文とその席のこれまでの手番ごとのまとめも出す。
-  plan --seat <番号> [--set <狙い,...> | --clear]
+  plan --seat <番号> [--set <狙い,...> | --clear] [--goal <目標,...> | --goal-clear]
       狙いを登録する（--set は上書き、最大8個）・一覧を出す・消す。置き場は記録と同じディレクトリの plan-P<席>.json（記録には入れない）。
       狙いの書き方：act:<アクション>:<段階>・sc:<特別な市民カードの番号>・bonus:<ボーナスタイルの番号>・plan:<計画都市の番号>。
       wait・move・resume の出来事の後に、前回の出力から状態が変わった狙い（他の席に先を越されたなど）を「狙い：」の行で出す（3行まで）。
       ラウンドの最初の wait には、このラウンドの手番順と自分より先に打つ席を1行で出す。
+      --goal はラウンドをまたぐ全体の目標（最大3件）を登録する。書き方：<計画都市>#<置き方>（例 PC01#1）・park:<組>#<置き方>（例 park:2#1）。
+      ID は show --only goals に出る。目標のマスは予約になり、注意の対象になる。--set・--clear は目標を消さない。--goal-clear で目標を消す。
   undo [<手数>] [--seat <番号>]
       記録の末尾から手数（既定1）を取り除き、取り除いた選択肢 ID と選択肢を出す。分析用の取り消しで、ルール上の巻き戻し（第15章）とは異なりチェックポイントを越えて戻せる。
   log [--from <手数>] [--seat <番号>]（--seat はその席の選択だけ）      記録の選択を、手数・選択したプレイヤー・ラベルとともに出す。
@@ -142,6 +148,7 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
   online move --dry-run <選択肢> ... [--or <選択肢> ...] --creds <パス>   何も送らずに下見する（move --dry-run と同じ）。
   online wait --creds <パス> [--round <ラウンド>] [--timeout <秒>] [--state] [--only ...] [--full]
       自分の番が来るまで待ち（既定100秒）、前回の出力の後に起きたことと、wait と同じ短い形を出す。対局の開始前は全員の入室を待つ。
+  online plan --creds <パス> [--set ... | --clear] [--goal ... | --goal-clear]   plan と同じ。置き場は資格情報の隣の <資格情報>-plan.json。
   online move <選択肢> [<選択肢> ...] --creds <パス> [--then-wait] [--only ...] [--full]
       選択肢 ID か、いまの選択肢の番号を順に送る。1手ずつ送るため、途中で失敗するとそれより前の手は送られたままになる。
   窓口の既定は ${DEFAULT_ONLINE_URL}（環境変数 PLAY_ONLINE_URL でも替えられる）。
@@ -154,6 +161,8 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
   npm run -s play -- move act:pioneer:normal count:1 tile:E2:plains --seat 0
   npm run -s play -- move --dry-run act:build:normal temp:0 build:house:E3 --or act:welfare:normal temp:0 --seat 0
   npm run -s play -- plan --seat 0 --set act:build:top,sc:05,bonus:6
+  npm run -s play -- show --seat 0 --only goals
+  npm run -s play -- plan --seat 0 --goal PC01#1,park:2#1
   npm run -s play -- show --seat 0 --only hand,options
   npm run -s play -- ref --card 045,08
   npm run -s play -- undo 2
@@ -164,7 +173,7 @@ type Args = { readonly positional: string[]; readonly flags: Map<string, string 
 /** move --dry-run の手順の区切り（位置引数として残す）。 */
 const OR = '--or';
 
-const VALUE_FLAGS = new Set(['file', 'players', 'seed', 'names', 'as', 'player', 'from', 'seat', 'timeout', 'code', 'name', 'url', 'creds', 'only', 'card', 'round', 'set']);
+const VALUE_FLAGS = new Set(['file', 'players', 'seed', 'names', 'as', 'player', 'from', 'seat', 'timeout', 'code', 'name', 'url', 'creds', 'only', 'card', 'round', 'set', 'goal']);
 
 const parseArgs = (argv: readonly string[]): Args => {
   const positional: string[] = [];
@@ -255,12 +264,31 @@ const compactOpts = (record: PlayRecord, args: Args): CompactOptions => {
   };
 };
 
+/**
+ * 全体の目標（指示書 2026-12-09 長期目標 2-2・2-4）を短い形の指定に足す：登録した目標（--only goals の末尾）・予約（注意 goalBreak）・--all。
+ * 視点が席でなければ足さない。plan はその席の狙いのファイル（オンライン版は資格情報の隣）。
+ */
+const withGoals = (opts: CompactOptions, state: GameState, plan: PlanFile | null, args: Args): CompactOptions => {
+  const seat = typeof opts.as === 'number' ? opts.as : null;
+  const goals = plan?.goals ?? [];
+  return {
+    ...opts,
+    ...(args.flags.has('all') ? { goalsAll: true } : {}),
+    ...(seat === null ? {} : { goals, reservations: reservationsOf(state, seat, goals) }),
+  };
+};
+
+/** 記録の隣の、席の狙いのファイル（視点が席のときだけ）。 */
+const planOfView = (recordPath: string, opts: CompactOptions): PlanFile | null => (typeof opts.as === 'number' ? readPlan(planPath(recordPath, opts.as)) : null);
+
 const showState = (state: GameState, opts: CompactOptions, args: Args, events: readonly string[] = []): string =>
   args.flags.has('json') ? JSON.stringify(compactJson(state, opts, undefined, events), null, 2) : compactShow(state, opts, undefined, events).join('\n');
 
-const show = (record: PlayRecord, args: Args): string => {
+const show = (record: PlayRecord, args: Args, recordPath: string): string => {
   if (args.flags.has('full') || args.flags.has('player')) return showFull(record, args);
-  return showState(stateOf(record), compactOpts(record, args), args);
+  const state = stateOf(record);
+  const opts = compactOpts(record, args);
+  return showState(state, withGoals(opts, state, planOfView(recordPath, opts), args), args);
 };
 
 /** 同期で待つ（wait の見回り。シェルの sleep を使わずに済ませる）。 */
@@ -276,11 +304,13 @@ const notices = (recordPath: string, state: GameState, seat: number, withOrder: 
   const path = planPath(recordPath, seat);
   const plan = readPlan(path);
   const notice = planNotice(state, plan, seat);
+  // 全体の目標の知らせ（指示書 2026-12-09 2-3）は「狙い：」の行の後に置く。
+  const goals = goalNotices(state, seat, plan.goals ?? []);
   const order = withOrder === 'never' ? null : orderLine(state, seat);
   const showOrder = order !== null && (withOrder === 'always' || plan.orderShown !== state.round);
-  const next = { ...notice.plan, orderShown: showOrder ? state.round : plan.orderShown };
-  if (plan.targets.length > 0 || showOrder) writePlan(path, next);
-  return [...(showOrder && order !== null ? [order] : []), ...notice.lines];
+  const next = { ...notice.plan, orderShown: showOrder ? state.round : plan.orderShown, ...(plan.goals === undefined ? {} : { goals: goals.goals }) };
+  if (plan.targets.length > 0 || showOrder || goals.goals.length > 0) writePlan(path, next);
+  return [...(showOrder && order !== null ? [order] : []), ...notice.lines, ...goals.lines];
 };
 
 /**
@@ -293,7 +323,7 @@ const waitBody = (recordPath: string, state: GameState, seat: number, events: re
   const raid = state.round >= 1 && plan.raidShown !== state.round;
   const folded = unavailableFolded(state, plan.unavailable);
   writePlan(path, { ...plan, raidShown: state.round, unavailable: folded.signature });
-  return waitOutput(state, seat, events, { raid, unavailable: folded.lines }).join('\n');
+  return waitOutput(state, seat, events, { raid, unavailable: folded.lines, reservations: reservationsOf(state, seat, plan.goals ?? []) }).join('\n');
 };
 
 /** 席の番まで待つ（wait と move --then-wait が使う）。番が来たら turnReport、ラウンドが終わった・時間切れならその文。 */
@@ -338,7 +368,9 @@ const turnReport = (record: PlayRecord, seat: number, args: Args, recordPath: st
     const events = [...turnLines(state, since, seat), ...notices(recordPath, state, seat, 'roundFirst')];
     const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
     // --state か --only か --json：従来の局面全体（指示書 2026-11-13 2-1）。
-    if (args.flags.has('state') || args.flags.has('only') || args.flags.has('json')) return `${head}${showState(state, { ...compactOpts(record, args), as: seat }, args, events)}`;
+    if (args.flags.has('state') || args.flags.has('only') || args.flags.has('json')) {
+      return `${head}${showState(state, withGoals({ ...compactOpts(record, args), as: seat }, state, readPlan(planPath(recordPath, seat)), args), args, events)}`;
+    }
     return `${head}${waitBody(recordPath, state, seat, events)}`;
   }
   const shown = since.slice(-40);
@@ -347,6 +379,20 @@ const turnReport = (record: PlayRecord, seat: number, args: Args, recordPath: st
       ? ''
       : `== 前回の P${seat} の選択の後に起きたこと（${since.length}手${since.length > shown.length ? '、最後の40手だけ' : ''}）\n${renderSteps(state, shown)}\n\n`;
   return `${head}${showFull(record, { ...args, flags: new Map([...args.flags, ['as', String(seat)]]) })}`;
+};
+
+/** オンライン版の狙い・全体の目標のファイル：資格情報ファイルの隣（指示書 2026-12-09 1）。 */
+const onlinePlanPath = (credsFile: string): string => `${credsFile.replace(/\.json$/, '')}-plan.json`;
+
+/** オンライン版の全体の目標の知らせ（狙いの知らせはオンライン版では出さない）。知らせた状態をファイルに残す。 */
+const onlineGoalNotices = (credsFile: string, state: GameState | null, seat: number): string[] => {
+  if (state === null) return [];
+  const file = onlinePlanPath(credsFile);
+  const plan = readPlan(file);
+  if ((plan.goals ?? []).length === 0) return [];
+  const notice = goalNotices(state, seat, plan.goals ?? []);
+  writePlan(file, { ...plan, goals: notice.goals });
+  return notice.lines;
 };
 
 /** 自分の席の視点の局面（オンライン版）。--full は従来の全文、既定は短い形。 */
@@ -371,7 +417,8 @@ const onlineShow = (view: OnlineView, args: Args, events: readonly string[] = []
     ...(only === undefined ? {} : { only: parseSections(only) }),
     ...(args.flags.has('board') ? { board: true } : {}),
   };
-  return showState(state, opts, args, events);
+  const credsFile = str(args, 'creds');
+  return showState(state, withGoals(opts, state, credsFile === undefined ? null : readPlan(onlinePlanPath(credsFile)), args), args, events);
 };
 
 /** 前回の出力の後に起きたこと（既定は手番ごとのまとめ、--full は出来事を1つずつ）。 */
@@ -396,12 +443,13 @@ const markSeen = (path: string, creds: OnlineCredentials, view: OnlineView): voi
 
 /** 前回の出力の後に起きたことと局面を出し、見た出来事の数を資格情報に残す。 */
 const onlineReport = (path: string, creds: OnlineCredentials, view: OnlineView, args: Args, prefix: readonly string[] = []): string => {
-  const events = [...prefix, ...onlineEvents(creds, view, args)];
+  const events = [...prefix, ...onlineEvents(creds, view, args), ...onlineGoalNotices(path, view.state, view.seat)];
   markSeen(path, creds, view);
   const state = view.state;
   // 番が来たときの既定は wait の短い形（指示書 2026-11-13 2-1）。前回の内容を持たないため、襲撃の行と選べない理由は毎回出す。
   if (state !== null && !isGameOver(state) && myTurn(state, view.seat) && !['full', 'state', 'only', 'json'].some((f) => args.flags.has(f))) {
-    return waitOutput(state, view.seat, events, { raid: true, unavailable: unavailableFolded(state, undefined).lines }).join('\n');
+    const reservations = reservationsOf(state, view.seat, readPlan(onlinePlanPath(path)).goals ?? []);
+    return waitOutput(state, view.seat, events, { raid: true, unavailable: unavailableFolded(state, undefined).lines, reservations }).join('\n');
   }
   return onlineShow(view, args, events);
 };
@@ -496,18 +544,19 @@ const online = async (args: Args, rest: readonly string[]): Promise<string> => {
           if (r === OR) sequences.push([]);
           else sequences[sequences.length - 1]?.push(r);
         }
+        const goals = readPlan(onlinePlanPath(path)).goals ?? [];
         if (sequences.length === 1) {
           const [only = []] = sequences;
           if (only.length === 0) throw new PlayError('下見する選択肢を指定すること');
-          return previewOutput(state, only, view.seat, state.log.length);
+          return previewOutput(state, only, view.seat, state.log.length, undefined, goals);
         }
-        return compareOutput(state, sequences, view.seat, state.log.length);
+        return compareOutput(state, sequences, view.seat, state.log.length, undefined, goals);
       }
       if (specs.includes(OR)) throw new PlayError('--or は --dry-run と一緒に使う');
       const { sent, view } = await moveOnline(creds, specs);
       if (args.flags.has('full') || view.state === null) return `送った選択：${sent.join(' ')}\n\n${onlineReport(path, creds, view, args)}`;
       // 既定：出来事・自分の要約・次の選択肢だけ（指示書 2-1）。
-      const events = onlineEvents(creds, view, args);
+      const events = [...onlineEvents(creds, view, args), ...onlineGoalNotices(path, view.state, view.seat)];
       markSeen(path, creds, view);
       const only = str(args, 'only');
       if (only !== undefined) return onlineShow(view, args, events);
@@ -515,11 +564,49 @@ const online = async (args: Args, rest: readonly string[]): Promise<string> => {
       if (args.flags.has('then-wait') && !isGameOver(view.state) && !myTurn(view.state, view.seat)) {
         return onlineWaitFor(path, readCredentials(path), args, [`送った選択：${sent.join(' ')}`, ...events]);
       }
-      return [`送った選択：${sent.join(' ')}`, ...events, ...tailLines(view.state, view.seat, args.flags.has('board') ? { board: true } : {})].join('\n');
+      const reservations = reservationsOf(view.state, view.seat, readPlan(onlinePlanPath(path)).goals ?? []);
+      return [`送った選択：${sent.join(' ')}`, ...events, ...tailLines(view.state, view.seat, { reservations, ...(args.flags.has('board') ? { board: true } : {}) })].join('\n');
+    }
+    case 'plan': {
+      // 狙いと全体の目標の登録（指示書 2026-12-09 2-2）。置き場は資格情報ファイルの隣（<資格情報>-plan.json）。
+      const path = credsPath();
+      const view = await viewRoom(readCredentials(path));
+      if (view.state === null) throw new PlayError('対局がまだ始まっていない');
+      const file = onlinePlanPath(path);
+      return planCommand(view.state, readPlan(file), file, view.seat, args);
     }
     default:
-      throw new PlayError(`知らない online のコマンドである：${sub ?? '（なし）'}（join・create・show・ref・replay・wait・move）`);
+      throw new PlayError(`知らない online のコマンドである：${sub ?? '（なし）'}（join・create・show・ref・replay・wait・move・plan）`);
   }
+};
+
+/**
+ * plan の本体（狙いの登録と、全体の目標の登録、指示書 2026-11-12 2-4・2026-12-09 2-2）。
+ * --set・--clear はラウンドの狙いだけを変え、全体の目標（--goal・--goal-clear）は残す。
+ */
+const planCommand = (state: GameState, plan: PlanFile, file: string, seat: number, args: Args): string => {
+  const list = (p: PlanFile): string => [...planList(state, p, seat), ...goalBriefLines(state, seat, p.goals ?? [])].join('\n');
+  const set = str(args, 'set');
+  const goal = str(args, 'goal');
+  if (args.flags.has('goal-clear')) {
+    writePlan(file, { ...plan, goals: [] });
+    return `P${seat} の全体の目標を消した`;
+  }
+  if (goal !== undefined) {
+    const next = { ...plan, goals: parseGoals(goal, state, seat) };
+    writePlan(file, next);
+    return list(next);
+  }
+  if (args.flags.has('clear')) {
+    writePlan(file, clearPlan(plan));
+    return `P${seat} の狙いを消した（全体の目標は残した）`;
+  }
+  if (set !== undefined) {
+    const next = setPlan(state, plan, parseTargets(set), seat);
+    writePlan(file, next);
+    return list(next);
+  }
+  return list(plan);
 };
 
 const run = (argv: readonly string[]): string | Promise<string> => {
@@ -549,7 +636,7 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       return showFull(record, args);
     }
     case 'show':
-      return show(load(path), args);
+      return show(load(path), args, path);
     case 'move': {
       const record = load(path);
       const seat = int(args, 'seat');
@@ -566,12 +653,13 @@ const run = (argv: readonly string[]): string | Promise<string> => {
           if (r === OR) sequences.push([]);
           else sequences[sequences.length - 1]?.push(r);
         }
+        const goals = readPlan(planPath(path, who)).goals ?? [];
         if (sequences.length === 1) {
           const [only = []] = sequences;
           if (only.length === 0) throw new PlayError('下見する選択肢を指定すること');
-          return previewOutput(state, only, who, record.moves.length);
+          return previewOutput(state, only, who, record.moves.length, undefined, goals);
         }
-        return compareOutput(state, sequences, who, record.moves.length);
+        return compareOutput(state, sequences, who, record.moves.length, undefined, goals);
       }
       if (rest.includes(OR)) throw new PlayError('--or は --dry-run と一緒に使う');
       if (args.flags.has('then-wait') && seat === undefined) throw new PlayError('--then-wait は --seat と一緒に使う');
@@ -584,7 +672,9 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       // 席を指定したときは、選択待ちが他の席に移っても視点をその席に保つ（他の席の手札を出さない）。
       const view = seat === undefined || args.flags.has('as') ? args : { ...args, flags: new Map([...args.flags, ['as', String(seat)]]) };
       if (args.flags.has('full')) return `${renderSteps(result.state, result.steps)}\n\n${showFull(result.record, view)}`;
-      const opts = compactOpts(result.record, view);
+      const viewSeat = seat ?? result.steps[0]?.player ?? 0;
+      const base = compactOpts(result.record, view);
+      const opts = withGoals({ ...base, as: base.as ?? viewSeat }, result.state, planOfView(path, { ...base, as: base.as ?? viewSeat }), args);
       return args.flags.has('json')
         ? JSON.stringify(compactJson(result.state, { ...opts, as: opts.as ?? seat ?? result.steps[0]?.player ?? 0 }, undefined, renderSteps(result.state, result.steps).split('\n')), null, 2)
         : moveOutput(result.state, result.steps, seat, opts, undefined, notices(path, result.state, seat ?? result.steps[0]?.player ?? 0, 'never'));
@@ -626,7 +716,9 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       if (!args.flags.has('ref')) {
         const plan = readPlan(planPath(path, seat));
         const first = effectiveRound(state) < 2 ? refLines(state, seat, ['ids']) : [];
-        return resumeBrief(state, seat, [...first, ...notices(path, state, seat, 'always'), ...planList(state, plan, seat).slice(plan.targets.length === 0 ? 1 : 0)]);
+        const lines = [...first, ...notices(path, state, seat, 'always'), ...planList(state, plan, seat).slice(plan.targets.length === 0 ? 1 : 0)];
+        // 全体の目標（指示書 2026-12-09 2-2）。知らせの後に読み直す（知らせで状態を更新したため）。
+        return resumeBrief(state, seat, [...lines, ...goalBriefLines(state, seat, readPlan(planPath(path, seat)).goals ?? [])]);
       }
       return resumeOutput(state, steps, seat, undefined, notices(path, state, seat, 'always'));
     }
@@ -639,17 +731,7 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       const state = stateOf(record);
       const file = planPath(path, seat);
       const plan = readPlan(file);
-      const set = str(args, 'set');
-      if (args.flags.has('clear')) {
-        writePlan(file, clearPlan(plan));
-        return `P${seat} の狙いを消した`;
-      }
-      if (set !== undefined) {
-        const next = setPlan(state, plan, parseTargets(set), seat);
-        writePlan(file, next);
-        return planList(state, next, seat).join('\n');
-      }
-      return planList(state, plan, seat).join('\n');
+      return planCommand(state, plan, file, seat, args);
     }
     case 'measure':
       return measure(load(path));

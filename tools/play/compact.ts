@@ -22,7 +22,9 @@ import {
   type GameEvent,
   type GameState,
   type PlayerState,
+  type Reservation,
 } from '../../src/game/index.ts';
+import { goalsSection, type GoalEntry } from './goals.ts';
 import { conversionLabel } from '../../src/game/labels.ts';
 import { mismatchExtraMaterials } from '../../src/game/abilities.ts';
 import { PlayError, type Reveal, type Step } from './record.ts';
@@ -32,7 +34,7 @@ import { projectionLine, renderBoard, renderModel, scoreModel, showModel, type P
 // 欄（--only）
 // ---------------------------------------------------------------------------
 
-export const SECTIONS = ['progress', 'raid', 'actions', 'shared', 'self', 'hand', 'others', 'board', 'events', 'options'] as const;
+export const SECTIONS = ['progress', 'raid', 'actions', 'shared', 'self', 'hand', 'others', 'board', 'events', 'options', 'goals'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const SECTION_LABELS: Readonly<Record<Section, string>> = {
@@ -46,6 +48,7 @@ const SECTION_LABELS: Readonly<Record<Section, string>> = {
   board: '個人ボード',
   events: '出来事',
   options: '選択肢',
+  goals: '全体の目標の候補（計画都市・自然公園）',
 };
 
 /** --only の指定を欄の列にする。知らない名前は、使える名前の一覧を添えて失敗する。 */
@@ -106,6 +109,12 @@ export type CompactOptions = {
   readonly only?: readonly Section[];
   /** 個人ボードの地図も出す。 */
   readonly board?: boolean;
+  /** 全体の目標の予約（落とし穴の注意 goalBreak、指示書 2026-12-09 2-4）。 */
+  readonly reservations?: readonly Reservation[];
+  /** 登録した全体の目標（--only goals の末尾に出す）。 */
+  readonly goals?: readonly GoalEntry[];
+  /** --only goals で、当てはめの2・3番目も詳しく出す（--all）。 */
+  readonly goalsAll?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -457,15 +466,25 @@ const detailedSection = (state: GameState, m: ShowModel, s: Section, d: GameData
       return block('== 選択肢', []);
     case 'events':
       return [];
+    case 'goals':
+      return [];
   }
 };
 
 /** 既定の show（短い形）。only があれば、指定した欄だけを詳しい形で出す。 */
 export const compactShow = (state: GameState, opts: CompactOptions = {}, d: GameData = GAME_DATA, events: readonly string[] = []): string[] => {
   // --board を付けたときは、ドラフトの残りの個人ボードの地図も共有の場の欄に出す（2026-11-12 のゲーム9の要望）。
-  const m = showModel(state, { ...(opts.as === undefined ? {} : { as: opts.as }), ...(opts.board === true && opts.only !== undefined ? { board: true } : {}) }, d);
+  const m = showModel(
+    state,
+    { ...(opts.as === undefined ? {} : { as: opts.as }), ...(opts.board === true && opts.only !== undefined ? { board: true } : {}), ...(opts.reservations === undefined ? {} : { reservations: opts.reservations }) },
+    d,
+  );
   if (opts.only !== undefined) {
-    return opts.only.flatMap((s) => (s === 'events' ? (events.length > 0 ? ['== 出来事', ...events] : ['== 出来事: なし']) : detailedSection(state, m, s, d)));
+    return opts.only.flatMap((s) => {
+      if (s === 'events') return events.length > 0 ? ['== 出来事', ...events] : ['== 出来事: なし'];
+      if (s === 'goals') return goalsSection(state, m.self.index, opts.goals ?? [], opts.goalsAll === true, d);
+      return detailedSection(state, m, s, d);
+    });
   }
   const lines = [
     ...(events.length > 0 ? ['== 出来事', ...events] : []),
@@ -506,6 +525,7 @@ export const compactJson = (state: GameState, opts: CompactOptions = {}, d: Game
     board: renderBoard(state, m.self.index, new Set(), d),
     events,
     options: m.prompt,
+    goals: { planned: queries.plannedCityProgress(state, d, m.self.index), park: queries.natureParkProgress(state, d, m.self.index), registered: opts.goals ?? [] },
   };
   if (opts.only !== undefined) {
     const out: Record<string, unknown> = {};
@@ -870,7 +890,7 @@ export const tailLines = (state: GameState, viewer: Viewer, opts: CompactOptions
   if (opts.board === true) lines.push(...renderBoard(state, self, new Set(), d));
   if (isGameOver(state)) lines.push('ゲーム終了（score で得点を見る）');
   else if (deciding !== null && (viewer === 'all' || deciding === viewer)) {
-    const m = showModel(state, { as: viewer }, d);
+    const m = showModel(state, { as: viewer, ...(opts.reservations === undefined ? {} : { reservations: opts.reservations }) }, d);
     lines.push(...optionSection(state, m, false, d));
   } else lines.push(`選択待ち：${P(deciding)}`);
   return lines;
@@ -950,10 +970,10 @@ export const waitOutput = (
   state: GameState,
   seat: number,
   events: readonly string[],
-  opts: { readonly raid: boolean; readonly unavailable: readonly string[] },
+  opts: { readonly raid: boolean; readonly unavailable: readonly string[]; readonly reservations?: readonly Reservation[] },
   d: GameData = GAME_DATA,
 ): string[] => {
-  const m = showModel(state, { as: seat }, d);
+  const m = showModel(state, { as: seat, ...(opts.reservations === undefined ? {} : { reservations: opts.reservations }) }, d);
   const raid = opts.raid ? raidLine(state, seat, d) : null;
   return [
     ...(events.length > 0 ? ['== 出来事', ...events] : []),

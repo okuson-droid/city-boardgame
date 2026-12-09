@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { ACTIONS, GAME_DATA, TIERS, type Action, type GameData, type Tier } from '../../src/data/index.ts';
 import { queries, type GameState } from '../../src/game/index.ts';
 import { effectiveRound } from './compact.ts';
+import { readGoals, type GoalEntry } from './goals.ts';
 import { PlayError } from './record.ts';
 
 export const MAX_TARGETS = 8;
@@ -26,6 +27,8 @@ export type PlanFile = {
   readonly raidShown?: number;
   /** 前回の wait に出した「選べない〜」の行の署名（変わらなければ1行にまとめる）。 */
   readonly unavailable?: string;
+  /** 全体の目標（plan --goal、指示書 2026-12-09 長期目標 2-2）。--set・--clear では消えない。 */
+  readonly goals?: readonly GoalEntry[];
 };
 
 const EMPTY: PlanFile = { targets: [], last: {}, round: 0, orderShown: 0 };
@@ -43,6 +46,7 @@ export const readPlan = (path: string): PlanFile => {
       orderShown: typeof v.orderShown === 'number' ? v.orderShown : 0,
       ...(typeof v.raidShown === 'number' ? { raidShown: v.raidShown } : {}),
       ...(typeof v.unavailable === 'string' ? { unavailable: v.unavailable } : {}),
+      ...(v.goals === undefined ? {} : { goals: readGoals(v.goals) }),
     };
   } catch {
     return EMPTY;

@@ -21,6 +21,7 @@ import {
   type GameState,
   type Option,
   type PlayerState,
+  type Reservation,
 } from '../../src/game/index.ts';
 import type { Step } from './record.ts';
 
@@ -36,6 +37,8 @@ export type ShowOptions = {
   readonly board?: boolean;
   /** 短い出力（アクションボードの効果文とドラフトの候補の説明を省く）。 */
   readonly brief?: boolean;
+  /** 全体の目標の予約（落とし穴の注意 goalBreak に渡す、指示書 2026-12-09 長期目標 2-4）。 */
+  readonly reservations?: readonly Reservation[];
 };
 
 const PHASES: Record<GameState['phase'], string> = { draft: 'ドラフト', play: 'アクション', raid: '襲撃', over: '終了' };
@@ -372,7 +375,7 @@ export const showModel = (state: GameState, opts: ShowOptions = {}, d: GameData 
       warnings: visibleOptions
         ? (() => {
             try {
-              return pitfallLines(pitfalls(state, d));
+              return pitfallLines(pitfalls(state, d, opts.reservations ?? []));
             } catch {
               return [];
             }

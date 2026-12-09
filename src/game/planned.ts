@@ -68,6 +68,17 @@ export const declarablePlannedCities = (state: GameState, d: GameData, player: P
   return result;
 };
 
+/** 計画都市の残りの順位と点（共有のカード。専用のカードと、上限まで達成されたカードは空）。 */
+export const plannedCityRemaining = (state: GameState, id: string, d: GameData): { rank: number; points: number }[] => {
+  if (state.players.some((p) => p.privatePlannedCities.includes(id))) return [];
+  const max = d.params.setupByPlayerCount[String(state.players.length)]?.plannedCityMaxDeclarers ?? 0;
+  const table = d.params.scoring.plannedCityPointsByRank;
+  const claimed = (state.plannedCityClaims[id] ?? []).length;
+  const out: { rank: number; points: number }[] = [];
+  for (let rank = claimed; rank < max; rank += 1) out.push({ rank: rank + 1, points: table[rank] ?? 0 });
+  return out;
+};
+
 // ---------------------------------------------------------------------------
 // 自然公園
 // ---------------------------------------------------------------------------
@@ -98,15 +109,20 @@ export const natureParkTable = (d: GameData, player: PlayerState): Readonly<Reco
   return override?.kind === 'natureParkPoints' ? override.table : d.params.scoring.natureParkPointsBySetSize;
 };
 
-/** 自然公園の得点。同じ土地タイルを複数セットで共有せず、得点が最大になる割り当てで計算する（14-3-4、19-4-8）。 */
-export const natureParkScore = (d: GameData, player: PlayerState): number => {
+/** 自然公園の得点が最大になる割り当て。セットごとに選んだ配置（使わないセットは null）と合計点（14-3-4、19-4-8）。 */
+export const natureParkAssignment = (d: GameData, player: PlayerState): { total: number; chosen: (CellId[] | null)[] } => {
   const card = d.natureParkCards.find((c) => c.id === player.natureParkCard);
-  if (card === undefined) return 0;
+  if (card === undefined) return { total: 0, chosen: [] };
   const table = natureParkTable(d, player);
   const sets = card.sets.map((set) => ({ points: table[String(set.cells.length)] ?? 0, placements: setPlacements(set, player) }));
   let best = 0;
+  let bestChosen: (CellId[] | null)[] = sets.map(() => null);
+  const chosen: (CellId[] | null)[] = sets.map(() => null);
   const search = (index: number, used: Set<CellId>, total: number): void => {
-    if (total > best) best = total;
+    if (total > best) {
+      best = total;
+      bestChosen = [...chosen];
+    }
     if (index >= sets.length) return;
     const set = sets[index];
     if (set === undefined) return;
@@ -115,9 +131,14 @@ export const natureParkScore = (d: GameData, player: PlayerState): number => {
       if (placement.some((c) => used.has(c))) continue;
       const next = new Set(used);
       for (const c of placement) next.add(c);
+      chosen[index] = placement;
       search(index + 1, next, total + set.points);
+      chosen[index] = null;
     }
   };
   search(0, new Set(), 0);
-  return best;
+  return { total: best, chosen: bestChosen };
 };
+
+/** 自然公園の得点。同じ土地タイルを複数セットで共有せず、得点が最大になる割り当てで計算する（14-3-4、19-4-8）。 */
+export const natureParkScore = (d: GameData, player: PlayerState): number => natureParkAssignment(d, player).total;

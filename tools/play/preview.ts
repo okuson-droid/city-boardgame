@@ -7,6 +7,7 @@ import { GAME_DATA, SCORE_AXES, type GameData } from '../../src/data/index.ts';
 import { DELTA_KEYS, snapshot } from '../../src/game/deltas.ts';
 import { applyMove, decider, deltaText, hiddenFuture, projectedScores, queries, type GameState } from '../../src/game/index.ts';
 import { stepLines } from './compact.ts';
+import { goalDeltaLines, type GoalEntry } from './goals.ts';
 import { PlayError, resolveSpec, stageOptionsLine, stepFrom, type Step } from './record.ts';
 
 /** 1つの手順の下見の結果。 */
@@ -138,7 +139,14 @@ const pendingLine = (end: GameState, seat: number): string => {
 };
 
 /** --dry-run の出力（1通り）。 */
-export const previewOutput = (state: GameState, specs: readonly string[], seat: number, startIndex: number, d: GameData = GAME_DATA): string => {
+export const previewOutput = (
+  state: GameState,
+  specs: readonly string[],
+  seat: number,
+  startIndex: number,
+  d: GameData = GAME_DATA,
+  goals: readonly GoalEntry[] = [],
+): string => {
   const p = previewSequence(state, specs, seat, startIndex, d);
   if (p.failed !== null && p.steps.length === 0) throw new PlayError(p.failed);
   return [
@@ -149,6 +157,8 @@ export const previewOutput = (state: GameState, specs: readonly string[], seat: 
     ...(p.stopped === null ? [] : [`ここから先は下見できない：${p.stopped}`]),
     `増減: ${resourceDelta(p.start, p.end, seat)}`,
     `見込み: ${projectionDelta(p.start, p.end, seat, d)}`,
+    // 登録した全体の目標の足りない数の前後（変化があったものだけ。点には換算しない、指示書 2026-12-09 2-4）。
+    ...goalDeltaLines(p.start, p.end, seat, goals, d),
     pendingLine(p.end, seat),
   ].join('\n');
 };
@@ -156,7 +166,14 @@ export const previewOutput = (state: GameState, specs: readonly string[], seat: 
 /** --or で並べた手順の比べ（最大6通り。ゲーム17の要望で4から増やした）。出来事は省き、手順ごとに増減と見込みを1行ずつ出す。 */
 export const MAX_ALTERNATIVES = 6;
 
-export const compareOutput = (state: GameState, sequences: readonly (readonly string[])[], seat: number, startIndex: number, d: GameData = GAME_DATA): string => {
+export const compareOutput = (
+  state: GameState,
+  sequences: readonly (readonly string[])[],
+  seat: number,
+  startIndex: number,
+  d: GameData = GAME_DATA,
+  goals: readonly GoalEntry[] = [],
+): string => {
   if (sequences.length > MAX_ALTERNATIVES) throw new PlayError(`--or で比べられるのは ${MAX_ALTERNATIVES} 通りまでである：${sequences.length}`);
   const lines = [`== 下見の比べ（記録は変えていない。${sequences.length}通り）`];
   sequences.forEach((specs, i) => {
@@ -172,7 +189,8 @@ export const compareOutput = (state: GameState, sequences: readonly (readonly st
     }
     lines.push(`${head}${p.stopped === null ? '' : `（${p.steps.length}個まで。${p.stopped}）`}${p.concealed === null ? '' : `（${p.concealed}）`}`);
     lines.push(`  増減: ${resourceDelta(p.start, p.end, seat)}`);
-    lines.push(`  見込み: ${projectionDelta(p.start, p.end, seat, d)}｜${pendingLine(p.end, seat)}`);
+    const goalText = goalDeltaLines(p.start, p.end, seat, goals, d).map((l) => l.replace(/^目標：/, ''));
+    lines.push(`  見込み: ${projectionDelta(p.start, p.end, seat, d)}｜${pendingLine(p.end, seat)}${goalText.length > 0 ? `｜目標 ${goalText.join('・')}` : ''}`);
   });
   return lines.join('\n');
 };

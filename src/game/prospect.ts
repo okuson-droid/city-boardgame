@@ -6,6 +6,7 @@
 import { CELL_IDS, cellAtAxial, getCell, neighborsOf, rotateAxial, type CellId } from './board.ts';
 import { hasModifier, mismatchExtraMaterials } from './abilities.ts';
 import { boardOf, remainingBuildingStock } from './core.ts';
+import { buildingLabel, terrainLabel } from './labels.ts';
 import { natureParkScore, natureParkTable, plannedCityMatches } from './planned.ts';
 import type { Building, GameData, NatureParkCard, PlannedCityCard, PlannedCitySlot, Terrain } from '../data/types.ts';
 import type { PlayerState } from './types.ts';
@@ -98,14 +99,14 @@ const placeSlots = <T extends { q: number; r: number }>(slots: readonly T[], rot
   return result;
 };
 
-/** 1つの配置を評価する。置けない（別の建物・違う種類の土地・精霊チップ・建物の上限）なら undefined。 */
+/** 1つの配置を評価する。置けない（別の建物・違う種類の土地・精霊チップ・建物の上限）なら、その理由の文。 */
 const evaluate = (
   d: GameData,
   player: PlayerState,
   placed: readonly { cell: CellId; slot: PlannedCitySlot }[],
   distances: ReadonlyMap<CellId, number>,
   chips: ReadonlySet<CellId>,
-): ProspectPlacement | undefined => {
+): ProspectPlacement | string => {
   const board = boardOf(d, player);
   const slots: ProspectSlot[] = [];
   const needByType = new Map<Building, number>();
@@ -113,15 +114,15 @@ const evaluate = (
     const building = player.buildings[cell];
     const land = player.land[cell];
     if (building !== undefined) {
-      if (slot.building !== null && slot.building !== building) return undefined;
-      if (slot.terrain !== null && land !== slot.terrain) return undefined;
+      if (slot.building !== null && slot.building !== building) return `${cell} に${buildingLabel(building)}がある`;
+      if (slot.terrain !== null && land !== slot.terrain) return `${cell} が${land === undefined ? '土地なし' : terrainLabel(land)}`;
       slots.push({ cell, status: 'done', terrain: slot.terrain, building: slot.building, mismatch: false });
       continue;
     }
-    if (chips.has(cell)) return undefined;
+    if (chips.has(cell)) return `${cell} に精霊チップがある`;
     if (slot.building !== null) needByType.set(slot.building, (needByType.get(slot.building) ?? 0) + 1);
     if (land !== undefined) {
-      if (slot.terrain !== null && land !== slot.terrain) return undefined;
+      if (slot.terrain !== null && land !== slot.terrain) return `${cell} が${terrainLabel(land)}`;
       slots.push({ cell, status: 'needBuilding', terrain: slot.terrain, building: slot.building, mismatch: false });
       continue;
     }
@@ -129,7 +130,7 @@ const evaluate = (
     slots.push({ cell, status: 'needLand', terrain: slot.terrain, building: slot.building, mismatch: slot.terrain !== null && printed !== slot.terrain });
   }
   for (const [building, n] of needByType) {
-    if (remainingBuildingStock(d, player, building) < n) return undefined;
+    if (remainingBuildingStock(d, player, building) < n) return `${buildingLabel(building)}が上限まで建っている`;
   }
   const needLand = slots.filter((s) => s.status === 'needLand');
   // 形の中に土地があれば、形のマスを順に隣へ広げて置ける。なければ最も近いマスまでつなぐ。
@@ -138,7 +139,7 @@ const evaluate = (
     needLand.length === slots.length && distances.size > 0
       ? Math.max(0, Math.min(...needLand.map((s) => distances.get(s.cell) ?? Infinity)) - 1)
       : 0;
-  if (!Number.isFinite(bridge)) return undefined;
+  if (!Number.isFinite(bridge)) return 'つなげる空きマスがない';
   const tiles = needLand.length;
   const buildings = slots.filter((s) => s.status !== 'done').length;
   return { kind: 'planned', slots, tiles, buildings, mismatches: needLand.filter((s) => s.mismatch).length, bridge, steps: tiles + buildings + bridge };
@@ -164,7 +165,7 @@ export const plannedCityProspect = (d: GameData, player: PlayerState, card: Plan
       if (seen.has(key)) continue;
       seen.add(key);
       const placement = evaluate(d, player, placed, distances, chips);
-      if (placement !== undefined) found.push(placement);
+      if (typeof placement !== 'string') found.push(placement);
     }
   }
   found.sort((a, b) => a.steps - b.steps || a.mismatches - b.mismatches || a.tiles - b.tiles);
@@ -224,14 +225,15 @@ const evaluatePark = (
   player: PlayerState,
   placed: readonly { cell: CellId; slot: { terrain: Terrain } }[],
   distances: ReadonlyMap<CellId, number>,
-): ProspectPlacement | undefined => {
+): ProspectPlacement | string => {
   const board = boardOf(d, player);
   const slots: ProspectSlot[] = [];
   for (const { cell, slot } of placed) {
-    if (player.buildings[cell] !== undefined) return undefined;
+    const building = player.buildings[cell];
+    if (building !== undefined) return `${cell} に${buildingLabel(building)}がある`;
     const land = player.land[cell];
     if (land !== undefined) {
-      if (land !== slot.terrain) return undefined;
+      if (land !== slot.terrain) return `${cell} が${terrainLabel(land)}`;
       slots.push({ cell, status: 'done', terrain: slot.terrain, building: null, mismatch: false });
       continue;
     }
@@ -242,7 +244,7 @@ const evaluatePark = (
     needLand.length === slots.length && distances.size > 0
       ? Math.max(0, Math.min(...needLand.map((s) => distances.get(s.cell) ?? Infinity)) - 1)
       : 0;
-  if (!Number.isFinite(bridge)) return undefined;
+  if (!Number.isFinite(bridge)) return 'つなげる空きマスがない';
   return { kind: 'park', slots, tiles: needLand.length, buildings: 0, mismatches: needLand.filter((s) => s.mismatch).length, bridge, steps: needLand.length + bridge };
 };
 
@@ -267,7 +269,7 @@ export const natureParkProspect = (d: GameData, player: PlayerState, card: Natur
         if (seen.has(key)) continue;
         seen.add(key);
         const placement = evaluatePark(d, player, placed, distances);
-        if (placement !== undefined) found.push(placement);
+        if (typeof placement !== 'string') found.push(placement);
       }
     }
     found.sort((a, b) => a.steps - b.steps || a.mismatches - b.mismatches);
@@ -296,3 +298,23 @@ export const parkSetSummary = (p: ParkSetProspect): string => {
   if (best.steps === 0) return '形がある';
   return `あと${best.steps}（土地${best.steps}）`;
 };
+
+// ---------------------------------------------------------------------------
+// 決めた配置の評価（全体の目標、指示書 2026-12-09 長期目標 2-3）
+// ---------------------------------------------------------------------------
+
+/** 配置の1マスの条件（計画都市はマスの土地の種類と建物の種類、自然公園は土地の種類だけ。null は指定なし）。 */
+export type FitSlot = { readonly cell: CellId; readonly terrain: Terrain | null; readonly building: Building | null };
+
+/**
+ * 決めたマスの組の、計画都市の配置としていまの評価。もう満たせなければ理由の文。
+ * 形を写す処理は通さず、登録した時点のマスと条件をそのまま評価する（評価の規則は plannedCityProspect と同じ）。
+ */
+export const plannedFitAt = (d: GameData, player: PlayerState, slots: readonly FitSlot[]): ProspectPlacement | string => {
+  const chips = hasModifier(d, player, 'noBuildOnSpiritLand') ? new Set(Object.values(player.spiritChips)) : new Set<CellId>();
+  return evaluate(d, player, slots.map((s) => ({ cell: s.cell, slot: { q: 0, r: 0, terrain: s.terrain, building: s.building } })), landDistances(player), chips);
+};
+
+/** 決めたマスの組の、自然公園のセットの配置としていまの評価。もう満たせなければ理由の文。 */
+export const parkFitAt = (d: GameData, player: PlayerState, slots: readonly FitSlot[]): ProspectPlacement | string =>
+  evaluatePark(d, player, slots.map((s) => ({ cell: s.cell, slot: { terrain: s.terrain ?? 'forest' } })), landDistances(player));

@@ -62,6 +62,7 @@ describe('対局の記録（docs/playtest/）といまのデータ', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
-  });
+    // 記録は対局のたびに増え、再生に数秒かかるため、既定の 5 秒より長く待つ。
+  }, 60000);
 });
 

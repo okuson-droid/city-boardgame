@@ -511,16 +511,21 @@ export const bonusTileHolder = (state: GameState, id: number): number | 'board' 
   return state.bonusTilesOnBoard.includes(id) ? 'board' : null;
 };
 
-/** 計画都市の残りの順位と点（共有のカード。専用のカードと、上限まで達成されたカードは空）。 */
-export const plannedCityRemaining = (state: GameState, id: string, d: GameData = GAME_DATA): { rank: number; points: number }[] => {
-  if (state.players.some((p) => p.privatePlannedCities.includes(id))) return [];
-  const max = d.params.setupByPlayerCount[String(state.players.length)]?.plannedCityMaxDeclarers ?? 0;
-  const table = d.params.scoring.plannedCityPointsByRank;
-  const claimed = plannedCityClaimers(state, id).length;
-  const out: { rank: number; points: number }[] = [];
-  for (let rank = claimed; rank < max; rank += 1) out.push({ rank: rank + 1, points: table[rank] ?? 0 });
-  return out;
-};
+// 計画都市の残りの順位と点（planned.ts に移した。長期目標の進み具合 goals.ts と共用）。
+export { plannedCityRemaining } from './planned.ts';
+
+// 全体の目標の進み具合（指示書 2026-12-09 長期目標 2-1）。
+export {
+  GOAL_FIT_LIMIT,
+  natureParkProgress,
+  plannedCityProgress,
+  type GoalFit,
+  type NatureParkProgress,
+  type ParkFit,
+  type ParkSetProgress,
+  type PlannedCityProgress,
+} from './goals.ts';
+export { parkFitAt, plannedFitAt, type FitSlot } from './prospect.ts';
 
 // 計画都市の達成の見込み（ユーザー決定 2026-11-15）。
 export {
