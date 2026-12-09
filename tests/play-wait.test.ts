@@ -137,6 +137,8 @@ describe('move --then-wait（指示書 2026-11-13 2-3）', () => {
     }
     const state = stateOf(JSON.parse(readFileSync(file, 'utf8')) as PlayRecord);
     const seat = decider(state) ?? 0;
+    // 番が来た席に --only を付けて待つ：欄だけでなく、番が来たことの1行を出す（ゲーム23の要望）。
+    expect(run(['wait', '--seat', String(seat), '--only', 'board', '--timeout', '1'])).toContain(`== P${seat} の番が来た`);
     // 行動の途中（選択待ちが同じ席）：従来の move の出力（選択肢を含む）。
     const same = run(['move', 'act:migration:normal', '--seat', String(seat), '--then-wait', '--timeout', '1']);
     expect(same).toContain('== 選択肢');

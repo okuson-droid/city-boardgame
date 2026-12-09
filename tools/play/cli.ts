@@ -395,7 +395,9 @@ const turnReport = (record: PlayRecord, seat: number, args: Args, recordPath: st
     const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
     // --state か --only か --json：従来の局面全体（指示書 2026-11-13 2-1）。
     if (args.flags.has('state') || args.flags.has('only') || args.flags.has('json')) {
-      return `${head}${showState(state, withGoals({ ...compactOpts(record, args), as: seat }, state, readPlan(planPath(recordPath, seat)), args), args, events)}`;
+      // --only は指定の欄だけを出すため、番が来たことを1行で示す（ゲーム23で待たずに終わったと読まれた）。
+      const arrived = args.flags.has('only') && !args.flags.has('json') ? `== P${seat} の番が来た（--only の欄だけを出す。選択肢は show --seat ${seat} で見る）\n` : '';
+      return `${head}${arrived}${showState(state, withGoals({ ...compactOpts(record, args), as: seat }, state, readPlan(planPath(recordPath, seat)), args), args, events)}`;
     }
     return `${head}${waitBody(recordPath, state, seat, events)}`;
   }

@@ -1,0 +1,84 @@
+{
+  "targets": [
+    "act:welfare:top",
+    "act:build:top",
+    "act:expedition:top",
+    "act:import:top"
+  ],
+  "last": {
+    "act:welfare:top": "自分が使った",
+    "act:build:top": "自分が使った",
+    "act:expedition:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:import:top": "P0 が置いた（占有型でこのラウンドは使えない）"
+  },
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP05",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "F1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "F2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "F3",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "F1": "done",
+          "F2": "done",
+          "F3": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 15
+      }
+    },
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP05",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "F4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E4",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "F4": "done",
+          "E4": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 15
+      }
+    }
+  ]
+}
