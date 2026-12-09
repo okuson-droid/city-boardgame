@@ -1,0 +1,63 @@
+{
+  "targets": [
+    "act:import:top",
+    "act:welfare:top",
+    "act:pioneer:top",
+    "act:build:top",
+    "sc:40"
+  ],
+  "last": {
+    "act:import:top": "自分が使った",
+    "act:welfare:top": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:top": "自分が使った",
+    "act:build:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "sc:40": "自分が獲得した"
+  },
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP06",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "A2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "B2",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "A1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "C3",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A2": "done",
+          "B2": "done",
+          "A1": "done",
+          "C3": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 15
+      }
+    }
+  ]
+}

@@ -23,7 +23,7 @@ import {
   type GameState,
   type Pitfall,
 } from '../src/game/index.ts';
-import { compactShow, incomeLine, moveOutput, planDeclarableLine, refLines, resumeOutput, waitOutput } from '../tools/play/compact.ts';
+import { compactShow, incomeLine, revealLines, moveOutput, planDeclarableLine, refLines, resumeOutput, waitOutput } from '../tools/play/compact.ts';
 import { compareOutput, previewOutput, previewSequence, projectionDelta, resourceDelta } from '../tools/play/preview.ts';
 import { clearPlan, orderLine, parseTargets, planList, planNotice, planPath, readPlan, setPlan, targetStatus, writePlan, type PlanFile } from '../tools/play/plan.ts';
 import { added, applyMovesFrom, logSteps, newRecord, readRecord, stateOf, type PlayRecord, type Step } from '../tools/play/record.ts';
@@ -290,6 +290,15 @@ describe('手の下見（指示書 2026-11-12 2-2）', () => {
     expect(text).toMatch(/案2 nosuch: 1個目（nosuch）は選べない/);
     expect(text).toContain('案3');
     expect(() => compareOutput(state, Array.from({ length: 7 }, () => [first.id]), seat, 0)).toThrow(/6 通りまで/);
+  });
+});
+
+describe('下見の公開の行（ゲーム24の観察）', () => {
+  it('獲得した特別な市民カードが空なら行を出さない', () => {
+    // rules.md v0.8 19-6-1（下見は写しに適用する。表示だけの扱い）
+    const { state } = playout(3, 41, 0);
+    const empty = { specialCitizens: [], plannedCities: [], bonusTiles: [], hands: {}, privatePlanned: {}, acquired: { 0: [] } };
+    expect(revealLines(state, empty, 0)).toEqual([]);
   });
 });
 

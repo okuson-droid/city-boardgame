@@ -1,0 +1,84 @@
+{
+  "targets": [
+    "act:drill:top",
+    "act:pioneer:top",
+    "act:build:top",
+    "act:expedition:top"
+  ],
+  "last": {
+    "act:drill:top": "自分が使った",
+    "act:pioneer:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "act:build:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:expedition:top": "自分が使った"
+  },
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP08",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "E3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "D3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "D4",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "E3": "done",
+          "D3": "done",
+          "D4": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    },
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP08",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "A6",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A5",
+          "terrain": "mountain",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A6": "done",
+          "A5": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    }
+  ]
+}

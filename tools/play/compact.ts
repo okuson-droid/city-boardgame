@@ -572,6 +572,8 @@ export const revealLines = (state: GameState, reveal: Reveal, viewer: Viewer, d:
   if (reveal.bonusTiles.length > 0) lines.push(`ボーナスタイル: ${reveal.bonusTiles.map((id) => `${id} ${queries.bonusTileText(d, id)}`).join(' ／ ')}`);
   for (const [p, ids] of Object.entries(reveal.privatePlanned)) lines.push(`P${p} の専用の計画都市: ${ids.map((id) => plannedText(d, id)).join(' ／ ')}`);
   for (const [p, ids] of Object.entries(reveal.acquired)) {
+    // 下見は獲得がなくても空の配列を渡すため、空なら行を出さない（ゲーム24の観察）。
+    if (ids.length === 0) continue;
     if (viewer === 'all' || Number(p) === viewer) lines.push(`${viewer === 'all' ? `P${p} ` : ''}獲得した特別な市民カード: ${ids.map((id) => `${id} ${queries.specialCitizenText(d, id)}`).join(' ／ ')}`);
   }
   for (const [p, ids] of Object.entries(reveal.hands)) {
