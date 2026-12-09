@@ -2,6 +2,7 @@
 // 記録の処理は record.ts、文字の組み立ては render.ts に任せる。対話的な入力待ちは作らない。
 // 成功は終了コード0、失敗は1とし、失敗の理由を標準エラーに1行で出す。
 
+import { statSync } from 'node:fs';
 import { DATA_VERSION } from '../../src/data/index.ts';
 import { decider, isGameOver, parseReplay, type GameConfig, type GameState } from '../../src/game/index.ts';
 import {
@@ -64,9 +65,13 @@ import { goalBriefLines, goalNotices, parseGoals, reservationsOf } from './goals
 const WAIT_TIMEOUT = 100;
 /**
  * --long の時間切れ（秒）。道具の時間切れを10分（Bash の timeout 600000）にして呼ぶ前提で、それより短くする
- * （ゲーム16の要望「番が来るまで待つ指定」、2026-12-07）。
+ * （ゲーム16の要望「番が来るまで待つ指定」、2026-12-07）。ゲーム22で move --then-wait が10分を超えて強制終了された
+ * （手の適用と、番が来たときの出力〔注意の計算〕の時間が570秒の待ちに足された）ため、540秒にし、起動からの時間で数える。
  */
-const WAIT_TIMEOUT_LONG = 570;
+const WAIT_TIMEOUT_LONG = 540;
+
+/** コマンドを起動した時刻。待つ時間は起動から数える（手の適用にかかった時間を含める）。 */
+const STARTED_AT = Date.now();
 
 /** 待つ時間（ミリ秒）。--timeout が最優先、次に --long、なければ既定。 */
 const waitMillis = (args: Args): number => (int(args, 'timeout') ?? (args.flags.has('long') ? WAIT_TIMEOUT_LONG : WAIT_TIMEOUT)) * 1000;
@@ -108,7 +113,7 @@ const HELP = `対話プレイ用のコマンド（1回の呼び出しで完結�
       乱数を消費する選択の手前と、選択待ちが他の席に移った後は下見しない。非公開の情報が公開された後（カードを引く・特別な市民カードの補充など）は、
       公開されたものを伏せ、ID で指定した手だけ続けて下見する（番号での指定はそこで止める）。
   wait --seat <番号> [--round <ラウンド>] [--timeout <秒>] [--long] [--state] [--only <欄,...>] [--full]
-      席の番が来るまで待ち（既定100秒。--long は570秒で、道具の時間切れを10分にして呼ぶ）、前回のその席の選択の後に起きたこと（他の席は手番ごとに1行）・狙いの知らせ・
+      席の番が来るまで待ち（既定100秒。--long は起動から540秒で、道具の時間切れを10分にして呼ぶ）、前回のその席の選択の後に起きたこと（他の席は手番ごとに1行）・狙いの知らせ・
       襲撃（ラウンドの最初の番だけ）・置かれたスペース・自分の要約1行・選択肢と注意を出す。選べない理由は前回から変わったときだけ。
       --state は従来の局面全体（show の既定の形）を出す。
       --round を付けると、局面がそのラウンドより先へ進んでいれば番を待たずに「ラウンド N は終わった」と出して終える
@@ -291,6 +296,16 @@ const show = (record: PlayRecord, args: Args, recordPath: string): string => {
   return showState(state, withGoals(opts, state, planOfView(recordPath, opts), args), args);
 };
 
+/** 記録ファイルの版（更新時刻と大きさ）。読めなければ null。 */
+const recordVersion = (path: string): string | null => {
+  try {
+    const st = statSync(path);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return null;
+  }
+};
+
 /** 同期で待つ（wait の見回り。シェルの sleep を使わずに済ませる）。 */
 const sleep = (ms: number): void => {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -328,10 +343,20 @@ const waitBody = (recordPath: string, state: GameState, seat: number, events: re
 
 /** 席の番まで待つ（wait と move --then-wait が使う）。番が来たら turnReport、ラウンドが終わった・時間切れならその文。 */
 const waitFor = (path: string, seat: number, args: Args, prefix: readonly string[] = []): string => {
-  const limit = Date.now() + waitMillis(args);
+  const limit = STARTED_AT + waitMillis(args);
+  // 記録が変わらない間は再生し直さない（1回の再生に約1秒かかり、3席が待つと CPU を取り合う）。
+  let seenVersion: string | null = null;
   const round = int(args, 'round');
   const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
   for (;;) {
+    const version = recordVersion(path);
+    if (version !== null && version === seenVersion) {
+      if (Date.now() >= limit) seenVersion = null;
+      else {
+        sleep(1000);
+        continue;
+      }
+    }
     let record: PlayRecord | null = null;
     try {
       record = readRecord(path);
@@ -339,6 +364,7 @@ const waitFor = (path: string, seat: number, args: Args, prefix: readonly string
       if (!(e instanceof PlayError)) throw e;
     }
     if (record !== null) {
+      seenVersion = version;
       checkPlayer(record, seat, 'seat');
       const state = stateOf(record);
       const deciding = decider(state);
@@ -456,7 +482,7 @@ const onlineReport = (path: string, creds: OnlineCredentials, view: OnlineView, 
 
 /** 自分の番まで待つ（online wait と online move --then-wait）。 */
 const onlineWaitFor = async (path: string, creds: OnlineCredentials, args: Args, prefix: readonly string[] = []): Promise<string> => {
-  const limit = Date.now() + waitMillis(args);
+  const limit = STARTED_AT + waitMillis(args);
   const round = int(args, 'round');
   const head = prefix.length > 0 ? `${prefix.join('\n')}\n` : '';
   for (;;) {
