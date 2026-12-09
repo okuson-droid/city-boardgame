@@ -44,6 +44,8 @@ export type RoundSnapshot = {
   readonly firstActions: readonly string[];
   /** そのラウンドに使ったアクションスペース（使った順）。 */
   readonly spaces: readonly string[];
+  /** そのラウンドに使ったキャラクター・特別な市民カードの専用スペース（"char:designer#2" の形、使った順）。 */
+  readonly dedicatedSpaces: readonly string[];
   /** パスした順（1始まり）。パスしていなければ null。 */
   readonly passRank: number | null;
   /** ラウンド終了時に持っているボーナスタイル（パス時に取ったもの。第5ラウンドは返却しない）。 */
@@ -92,7 +94,7 @@ const roundEvents = (events: readonly GameEvent[], round: number): GameEvent[] =
  * state はラウンドを進める選択の直前の局面、after はその選択の後の局面である。襲撃の処理はラウンドを進める選択の中で
  * 行われることがあるため、そのラウンドの出来事（使ったスペース・襲撃）は after から読む。
  */
-const snapshot = (state: GameState, after: GameState, seat: number, d: GameData): RoundSnapshot => {
+const snapshot = (state: GameState, after: GameState, seat: number, d: GameData, dedicatedSpaces: readonly string[] = []): RoundSnapshot => {
   const player = queries.playerOf(state, seat);
   const workers = queries.workerSummary(player, d);
   const buildings = Object.fromEntries(BUILDINGS.map((b) => [b, queries.buildingCount(player, b)])) as Record<Building, number>;
@@ -126,6 +128,7 @@ const snapshot = (state: GameState, after: GameState, seat: number, d: GameData)
     projected: projection?.total ?? 0,
     firstActions: spaces.slice(0, 3),
     spaces,
+    dedicatedSpaces,
     passRank: passIndex < 0 ? null : passIndex + 1,
     bonusTile: player.bonusTile,
     raid: raid === undefined ? null : { result: raid.result, declared: raid.declared },
@@ -140,17 +143,23 @@ export const gameStats = (record: PlayRecord, d: GameData = GAME_DATA): GameStat
   let state = createGame(record.config, record.seed, d);
   let replayed = 0;
   let stoppedAt: string | null = null;
+  // 専用スペースは出来事に残らないため、選んだ選択肢 ID から数える（K-145 の数え方、ユーザー決定 2026-12-09）。
+  let dedicated: string[][] = Array.from({ length: n }, () => []);
   for (const [i, move] of record.moves.entries()) {
     let next: GameState;
     try {
-      if (!getOptions(state, d).some((o) => o.id === canonicalMoveId(state, move, d))) throw new Error(`選択肢にない：${move}`);
+      const id = canonicalMoveId(state, move, d);
+      const option = getOptions(state, d).find((o) => o.id === id);
+      if (option === undefined) throw new Error(`選択肢にない：${move}`);
+      if (id.startsWith('space:')) dedicated[option.player]?.push(id.slice('space:'.length));
       next = applyMove(state, move, d);
     } catch (e) {
       stoppedAt = `${i + 1}手目 ${move}：${e instanceof Error ? e.message : String(e)}`;
       break;
     }
     if (state.phase !== 'draft' && (next.round > state.round || next.phase === 'over')) {
-      for (let seat = 0; seat < n; seat += 1) rounds[seat]?.push(snapshot(state, next, seat, d));
+      for (let seat = 0; seat < n; seat += 1) rounds[seat]?.push(snapshot(state, next, seat, d, dedicated[seat]));
+      dedicated = Array.from({ length: n }, () => []);
     }
     state = next;
     replayed += 1;
@@ -216,6 +225,8 @@ export const ROUND_METRICS: readonly { readonly label: string; readonly value: (
   { label: '見込み', value: (r) => String(r.projected) },
   { label: '最初の3手', value: (r) => list(r.firstActions) },
   { label: '使ったスペース', value: (r) => list(r.spaces) },
+  { label: '専用スペース', value: (r) => list(r.dedicatedSpaces) },
+  { label: 'スペースの数（専用を含む）', value: (r) => String(r.spaces.length + r.dedicatedSpaces.length) },
   { label: 'パス順・ボーナスタイル', value: (r) => `${r.passRank ?? '-'}・${r.bonusTile ?? '-'}` },
   {
     label: '襲撃（宣言/結果/点）',

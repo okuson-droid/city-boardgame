@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { GAME_DATA } from '../src/data/index.ts';
-import { applyMove, createGame, finalScores, queries, type GameState } from '../src/game/index.ts';
+import { applyMove, createGame, finalScores, getOptions, queries, type GameState } from '../src/game/index.ts';
 import { checkLedger, parseLedger, independentCount } from '../tools/play/ledger.ts';
 import { newRecord, type PlayRecord } from '../tools/play/record.ts';
 import { gameStats, statsMarkdown } from '../tools/play/stats.ts';
@@ -15,6 +15,29 @@ const recordOf = (seed: number): PlayRecord => {
 };
 
 describe('play:stats（指示書 2026-12-08 5-1）', () => {
+  it('専用スペース（space:）の選択をラウンドと席ごとに数え、使ったスペースとは分けて出す', () => {
+    // 指示書 2026-12-08 5-1。K-145 の数え方は専用スペースを含める（ユーザー決定 2026-12-09）
+    let total = 0;
+    for (const seed of [11, 12, 21]) {
+      const record = recordOf(seed);
+      const stats = gameStats(record);
+      let state: GameState = createGame(record.config, record.seed);
+      const counts = new Map<number, number>();
+      for (const m of record.moves) {
+        if (m.startsWith('space:')) {
+          const option = getOptions(state).find((o) => o.id === m);
+          if (option !== undefined) counts.set(option.player, (counts.get(option.player) ?? 0) + 1);
+        }
+        state = applyMove(state, m);
+      }
+      for (const seat of stats.seats) {
+        expect(seat.rounds.reduce((sum, r) => sum + r.dedicatedSpaces.length, 0)).toBe(counts.get(seat.seat) ?? 0);
+        for (const r of seat.rounds) expect(r.dedicatedSpaces.every((x) => !x.startsWith('space:'))).toBe(true);
+      }
+      total += [...counts.values()].reduce((a, c) => a + c, 0);
+    }
+    expect(total).toBeGreaterThan(0);
+  });
   it('乱択プレイアウトの記録で、全席・全ラウンドの値を返し、終局時の得点が finalScores と一致する', () => {
     // 指示書 2026-12-08 8（play:stats）
     for (const seed of [11, 12]) {
