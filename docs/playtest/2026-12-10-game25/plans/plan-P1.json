@@ -1,17 +1,17 @@
 {
   "targets": [
-    "act:welfare:upper",
-    "act:import:upper",
-    "sc:02"
+    "act:pioneer:top",
+    "act:export:top",
+    "act:research:upper"
   ],
   "last": {
-    "act:welfare:upper": "自分が使った",
-    "act:import:upper": "空いている",
-    "sc:02": "自分が獲得した"
+    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:export:top": "空いている",
+    "act:research:upper": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {

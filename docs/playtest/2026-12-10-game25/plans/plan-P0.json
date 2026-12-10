@@ -1,50 +1,54 @@
 {
   "targets": [
-    "act:import:top",
     "act:pioneer:top",
-    "act:welfare:upper",
-    "act:welfare:normal",
-    "sc:08"
+    "act:import:top",
+    "act:welfare:top",
+    "sc:39"
   ],
   "last": {
-    "act:import:top": "自分が使った",
     "act:pioneer:top": "自分が使った",
-    "act:welfare:upper": "P1 が置いた（占有型でこのラウンドは使えない）",
-    "act:welfare:normal": "自分が使った",
-    "sc:08": "P3 が獲得した"
+    "act:import:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "act:welfare:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "sc:39": "P2 が獲得した"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {
-      "id": "park:1#1",
+      "id": "park:2#1",
       "kind": "park",
       "card": "NP06",
-      "set": 1,
+      "set": 2,
       "slots": [
         {
-          "cell": "C1",
+          "cell": "A8",
           "terrain": "forest",
           "building": null
         },
         {
-          "cell": "B1",
-          "terrain": "mountain",
+          "cell": "B7",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "C7",
+          "terrain": "forest",
           "building": null
         }
       ],
       "memo": {
         "missing": 0,
         "cells": {
-          "C1": "done",
-          "B1": "done"
+          "A8": "done",
+          "B7": "done",
+          "C7": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 3
+        "score": 12
       }
     }
   ]
