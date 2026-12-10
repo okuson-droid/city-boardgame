@@ -1,65 +1,19 @@
 {
   "targets": [
-    "act:build:upper",
-    "act:import:upper",
-    "plan:PC03"
+    "act:import:normal",
+    "act:welfare:normal",
+    "plan:PC07"
   ],
   "last": {
-    "act:build:upper": "P3 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:upper": "自分が使った",
-    "plan:PC03": "自分が達成"
+    "act:import:normal": "自分が使った",
+    "act:welfare:normal": "自分が使った",
+    "plan:PC07": "自分が達成"
   },
-  "round": 1,
-  "orderShown": 1,
-  "raidShown": 1,
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 2,
   "unavailable": "",
   "goals": [
-    {
-      "id": "PC07#1",
-      "kind": "planned",
-      "card": "PC07",
-      "slots": [
-        {
-          "cell": "D1",
-          "terrain": "water",
-          "building": null
-        },
-        {
-          "cell": "D2",
-          "terrain": null,
-          "building": "workshop"
-        },
-        {
-          "cell": "D3",
-          "terrain": null,
-          "building": "fort"
-        },
-        {
-          "cell": "E3",
-          "terrain": "mountain",
-          "building": null
-        }
-      ],
-      "memo": {
-        "missing": 4,
-        "cells": {
-          "D1": "done",
-          "D2": "needLand",
-          "D3": "needLand",
-          "E3": "done"
-        },
-        "claims": [
-          2
-        ],
-        "others": {
-          "0": 5,
-          "2": 0,
-          "3": 6
-        },
-        "declarable": false,
-        "score": 0
-      }
-    },
     {
       "id": "park:1#1",
       "kind": "park",

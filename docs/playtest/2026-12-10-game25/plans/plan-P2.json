@@ -5,59 +5,48 @@
     "act:expedition:top"
   ],
   "last": {
-    "act:build:top": "空いている",
-    "act:drill:top": "空いている",
-    "act:expedition:top": "空いている"
+    "act:build:top": "自分が使った",
+    "act:drill:top": "自分が使った",
+    "act:expedition:top": "自分が使った"
   },
   "round": 2,
   "orderShown": 2,
-  "raidShown": 1,
+  "raidShown": 2,
   "unavailable": "",
   "goals": [
     {
-      "id": "PC05#1",
-      "kind": "planned",
-      "card": "PC05",
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP07",
+      "set": 2,
       "slots": [
         {
-          "cell": "C6",
-          "terrain": "plains",
+          "cell": "D3",
+          "terrain": "forest",
           "building": null
         },
         {
-          "cell": "B6",
-          "terrain": null,
-          "building": "office"
+          "cell": "C3",
+          "terrain": "forest",
+          "building": null
         },
         {
-          "cell": "C7",
+          "cell": "B3",
           "terrain": "mountain",
           "building": null
-        },
-        {
-          "cell": "B5",
-          "terrain": null,
-          "building": "fort"
         }
       ],
       "memo": {
-        "missing": 3,
+        "missing": 1,
         "cells": {
-          "C6": "needBuilding",
-          "B6": "needBuilding",
-          "C7": "done",
-          "B5": "needBuilding"
+          "D3": "done",
+          "C3": "needLand",
+          "B3": "done"
         },
-        "claims": [
-          0
-        ],
-        "others": {
-          "0": 0,
-          "1": 6,
-          "3": 5
-        },
+        "claims": [],
+        "others": {},
         "declarable": false,
-        "score": 0
+        "score": 3
       }
     }
   ]
