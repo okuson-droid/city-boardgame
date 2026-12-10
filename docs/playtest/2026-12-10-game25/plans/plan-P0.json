@@ -6,13 +6,13 @@
     "sc:39"
   ],
   "last": {
-    "act:pioneer:top": "自分が使った",
-    "act:import:top": "P3 が置いた（占有型でこのラウンドは使えない）",
-    "act:welfare:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:top": "空いている",
+    "act:import:top": "空いている",
+    "act:welfare:top": "空いている",
     "sc:39": "P2 が獲得した"
   },
-  "round": 4,
-  "orderShown": 4,
+  "round": 5,
+  "orderShown": 5,
   "raidShown": 4,
   "unavailable": "",
   "goals": [

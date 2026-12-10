@@ -5,12 +5,12 @@
     "act:pioneer:top"
   ],
   "last": {
-    "act:welfare:top": "P3 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:top": "P3 が置いた（占有型でこのラウンドは使えない）",
-    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）"
+    "act:welfare:top": "空いている",
+    "act:import:top": "空いている",
+    "act:pioneer:top": "空いている"
   },
-  "round": 4,
-  "orderShown": 4,
+  "round": 5,
+  "orderShown": 5,
   "raidShown": 4,
   "unavailable": "",
   "goals": [
