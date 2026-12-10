@@ -5,12 +5,12 @@
     "act:expedition:top"
   ],
   "last": {
-    "act:build:top": "自分が使った",
-    "act:drill:top": "自分が使った",
-    "act:expedition:top": "自分が使った"
+    "act:build:top": "空いている",
+    "act:drill:top": "空いている",
+    "act:expedition:top": "空いている"
   },
-  "round": 1,
-  "orderShown": 1,
+  "round": 2,
+  "orderShown": 2,
   "raidShown": 1,
   "unavailable": "",
   "goals": [
