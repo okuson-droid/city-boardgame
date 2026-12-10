@@ -1,0 +1,17 @@
+{
+  "targets": [
+    "act:pioneer:upper",
+    "act:build:upper",
+    "act:import:upper"
+  ],
+  "last": {
+    "act:pioneer:upper": "自分が使った",
+    "act:build:upper": "自分が使った",
+    "act:import:upper": "P1 が置いた（占有型でこのラウンドは使えない）"
+  },
+  "round": 1,
+  "orderShown": 1,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": []
+}
