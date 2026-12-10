@@ -1,17 +1,17 @@
 {
   "targets": [
-    "act:import:normal",
-    "act:welfare:normal",
-    "plan:PC07"
+    "act:welfare:upper",
+    "act:import:upper",
+    "sc:02"
   ],
   "last": {
-    "act:import:normal": "空いている",
-    "act:welfare:normal": "空いている",
-    "plan:PC07": "自分が達成"
+    "act:welfare:upper": "自分が使った",
+    "act:import:upper": "空いている",
+    "sc:02": "自分が獲得した"
   },
   "round": 3,
   "orderShown": 3,
-  "raidShown": 2,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
     {

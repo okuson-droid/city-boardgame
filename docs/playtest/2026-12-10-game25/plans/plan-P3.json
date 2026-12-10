@@ -1,19 +1,53 @@
 {
   "targets": [
+    "act:spread:upper",
     "act:build:top",
-    "act:import:top",
-    "act:pioneer:normal"
+    "act:import:normal"
   ],
   "last": {
+    "act:spread:upper": "自分が使った",
     "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:top": "自分が使った",
-    "act:pioneer:normal": "共有で使える"
+    "act:import:normal": "P1 が置いた（占有型でこのラウンドは使えない）"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
+    {
+      "id": "PC01#1",
+      "kind": "planned",
+      "card": "PC01",
+      "slots": [
+        {
+          "cell": "A2",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "B1",
+          "terrain": null,
+          "building": "house"
+        },
+        {
+          "cell": "C1",
+          "terrain": "water",
+          "building": "shop"
+        }
+      ],
+      "memo": {
+        "missing": 4,
+        "cells": {
+          "A2": "needLand",
+          "B1": "needLand",
+          "C1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    },
     {
       "id": "park:1#1",
       "kind": "park",
