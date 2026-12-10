@@ -5,12 +5,12 @@
     "act:import:normal"
   ],
   "last": {
-    "act:spread:upper": "自分が使った",
-    "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:normal": "P1 が置いた（占有型でこのラウンドは使えない）"
+    "act:spread:upper": "空いている",
+    "act:build:top": "空いている",
+    "act:import:normal": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
+  "round": 4,
+  "orderShown": 4,
   "raidShown": 3,
   "unavailable": "",
   "goals": [
