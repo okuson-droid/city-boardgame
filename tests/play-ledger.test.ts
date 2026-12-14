@@ -125,6 +125,8 @@ const LEDGER = `# 知見の台帳
 | G3 | 103 | artist・saint・merchant | Fable |
 | G12 | 1212 | hero・saint・merchant | Fable |
 | G13 | 1212 | merchant・hero・saint | Fable |
+| G24 | 2408 | hero・merchant・bureaucrat・designer | Fable |
+| G25 | 2508 | designer・artist・hero・merchant | Fable |
 
 ## 戦略
 
@@ -135,6 +137,7 @@ const LEDGER = `# 知見の台帳
 - 確かめ方：R2 の住宅の軒数（play:stats）と最終得点。
 - 支持：G1 P0（4軒、200・1位）、G2 P1（5軒、190・1位）
 - 反例：なし
+- 4人戦：確度：仮説　支持：G25 P3（192、相手は G24 の豪商196）　反例：なし
 - 参照：bld:house　確かめた版：38ffdd3d
 
 ### K-002 同じ局の重複
@@ -200,7 +203,7 @@ describe('play:ledger-check（指示書 2026-12-08 5-2）', () => {
 
   it('書式の誤り（行数・種類・確度・確かめた版・対局の一覧にない対局）を出す', () => {
     // 指示書 2026-12-08 2-3、5-2
-    const long = LEDGER.replace('- 反例：なし\n- 参照：bld:house', '- 反例：なし\n- a\n- b\n- 参照：bld:house');
+    const long = LEDGER.replace('- 反例：なし\n- 4人戦：', '- 反例：なし\n- a\n- 4人戦：');
     expect(checkLedger(long, DISTS).some((v) => v.startsWith('K-001') && v.includes('行ある'))).toBe(true);
     const badKind = LEDGER.replace('種類：戦略　確度：支持', '種類：作戦　確度：支持');
     expect(checkLedger(badKind, DISTS).some((v) => v.includes('種類が決まった語でない'))).toBe(true);
@@ -210,5 +213,20 @@ describe('play:ledger-check（指示書 2026-12-08 5-2）', () => {
     expect(checkLedger(unknownGame, DISTS).some((v) => v.includes('対局の一覧にない対局 G9'))).toBe(true);
     const factAsHypothesis = LEDGER.replace('種類：ルールの事実　確度：確認済み', '種類：ルールの事実　確度：仮説');
     expect(checkLedger(factAsHypothesis, DISTS).some((v) => v.startsWith('K-003'))).toBe(true);
+  });
+
+  it('確度を人数ごとに数える：4人戦の局は「4人戦：」の行に書き、3人戦の行と別に数える', () => {
+    // 指示書 2026-12-08 2-4。人数ごとに数える（ユーザー決定 2026-12-14）
+    const item = parseLedger(LEDGER).items.find((i) => i.id === 'K-001');
+    expect(item?.support).toEqual(['G1', 'G2']);
+    expect(item?.fourPlayer).toEqual({ confidence: '仮説', support: ['G25'], counter: [] });
+    const mixed = LEDGER.replace('- 支持：G1 P0（4軒、200・1位）', '- 支持：G1 P0（4軒、200・1位）、G24 P0（4軒）');
+    expect(checkLedger(mixed, DISTS).some((v) => v.startsWith('K-001') && v.includes('4人戦の対局 G24'))).toBe(true);
+    const threeInFour = LEDGER.replace('支持：G25 P3（192', '支持：G3 P2（192');
+    expect(checkLedger(threeInFour, DISTS).some((v) => v.startsWith('K-001（4人戦）') && v.includes('4人戦でない対局 G3'))).toBe(true);
+    const weakFour = LEDGER.replace('4人戦：確度：仮説', '4人戦：確度：支持');
+    expect(checkLedger(weakFour, DISTS).some((v) => v.startsWith('K-001（4人戦）') && v.includes('支持 1'))).toBe(true);
+    const strongFour = LEDGER.replace('4人戦：確度：仮説　支持：G25 P3（192、相手は G24 の豪商196）', '4人戦：確度：支持　支持：G25 P3（192）、G24 P1（196）');
+    expect(checkLedger(strongFour, DISTS)).toEqual([]);
   });
 });

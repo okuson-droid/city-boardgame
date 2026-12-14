@@ -6,6 +6,8 @@
 // - 項目は「### K-<3桁> <見出し>」に続く「- 」の行（8行以内）で書く。「- 種類：… 確度：… 配布：…」の行と「確かめた版：」を持つ。
 // - 支持・反例の行には、対局の一覧にある対局の名前（G5・H1 など）を「G5 P0」の形で書く。
 // - 棄却した項目は「## 棄却」の節に「- K-<3桁> …」の1行で置く。
+// - 確度は人数ごとに数える（ユーザー決定 2026-12-14）。「種類：」の行の確度と「支持：」「反例：」の行は3人戦の局で数え、
+//   4人戦の局は「- 4人戦：確度：… 支持：G24 P0（…） 反例：…」の1行に書く。人数は対局の一覧のキャラクターの数で決める。
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,11 +32,15 @@ export type LedgerItem = {
   readonly support: readonly string[];
   readonly counter: readonly string[];
   readonly checkedVersion: string | null;
+  /** 4人戦の確度と支持・反例（「- 4人戦：」の行。なければ null）。 */
+  readonly fourPlayer: { readonly confidence: string | null; readonly support: readonly string[]; readonly counter: readonly string[] } | null;
 };
 
 export type Ledger = {
   /** 対局の名前 → 独立性の鍵（シードとキャラクターの組）。 */
   readonly games: ReadonlyMap<string, string>;
+  /** 対局の名前 → 人数（キャラクターの数）。 */
+  readonly players: ReadonlyMap<string, number>;
   readonly items: readonly LedgerItem[];
   /** 棄却の節にある識別子。 */
   readonly rejected: readonly string[];
@@ -53,9 +59,19 @@ const gameRefs = (line: string | undefined): string[] => {
   return [...line.matchAll(GAME_REF)].map((m) => m[1] ?? '');
 };
 
+/** 「- 4人戦：確度：… 支持：… 反例：…」の行を読む。 */
+const fourPlayerLine = (line: string | undefined): LedgerItem['fourPlayer'] => {
+  if (line === undefined) return null;
+  const at = line.indexOf('反例：');
+  const head = at < 0 ? line : line.slice(0, at);
+  const tail = at < 0 ? '' : line.slice(at);
+  return { confidence: field(line, '確度'), support: gameRefs(head), counter: gameRefs(tail) };
+};
+
 /** 台帳の文を読む。書式の誤りは checkLedger が違反として出す。 */
 export const parseLedger = (text: string): Ledger => {
   const games = new Map<string, string>();
+  const players = new Map<string, number>();
   const items: LedgerItem[] = [];
   const rejected: string[] = [];
   let section = '';
@@ -73,6 +89,7 @@ export const parseLedger = (text: string): Ledger => {
       support: gameRefs(lines.find((l) => l.startsWith('- 支持：'))),
       counter: gameRefs(lines.find((l) => l.startsWith('- 反例：'))),
       checkedVersion: field(lines.find((l) => l.includes('確かめた版：')) ?? '', '確かめた版'),
+      fourPlayer: fourPlayerLine(lines.find((l) => l.startsWith('- 4人戦：'))),
     });
     current = null;
   };
@@ -97,8 +114,9 @@ export const parseLedger = (text: string): Ledger => {
       const cells = line.split('|').slice(1, -1).map((c) => c.trim());
       const [name, seed, characters] = cells;
       if (name === undefined || !/^[GH]\d+$/.test(name)) continue;
-      const chars = (characters ?? '').split(/[・、,\s]+/).filter((c) => c !== '').sort().join('・');
-      games.set(name, `${seed ?? ''}|${chars}`);
+      const list = (characters ?? '').split(/[・、,\s]+/).filter((c) => c !== '');
+      games.set(name, `${seed ?? ''}|${[...list].sort().join('・')}`);
+      players.set(name, list.length);
       continue;
     }
     if (section.startsWith('棄却') && line.startsWith('- ')) {
@@ -107,7 +125,7 @@ export const parseLedger = (text: string): Ledger => {
     }
   }
   flush();
-  return { games, items, rejected };
+  return { games, players, items, rejected };
 };
 
 /** 支持・反例の対局を、独立した局の数にする（同じシードとキャラクターの組は1局）。 */
@@ -115,6 +133,19 @@ export const independentCount = (ledger: Ledger, refs: readonly string[]): numbe
   new Set(refs.map((g) => ledger.games.get(g) ?? g)).size;
 
 export type Distribution = { readonly name: string; readonly text: string; readonly limit: number };
+
+/** 確度と支持・反例の局の数の規則（人数ごとに同じ規則で数える）。 */
+const countRule = (ledger: Ledger, at: string, confidence: string | null, supportRefs: readonly string[], counterRefs: readonly string[]): string[] => {
+  const support = independentCount(ledger, supportRefs);
+  const counter = independentCount(ledger, counterRefs);
+  if (confidence === '支持' && !(support >= 2 && support > counter)) {
+    return [`${at}：支持には独立した2局以上の支持が要り、反例より多いこと（支持 ${support}・反例 ${counter}）`];
+  }
+  if (confidence === '定説' && !(support >= 3 && counter === 0)) {
+    return [`${at}：定説には独立した3局以上の支持と反例なしが要る（支持 ${support}・反例 ${counter}）`];
+  }
+  return [];
+};
 
 /** 台帳と配布物を検査し、違反の文を返す（空なら違反なし）。 */
 export const checkLedger = (ledgerText: string, distributions: readonly Distribution[]): string[] => {
@@ -136,13 +167,21 @@ export const checkLedger = (ledgerText: string, distributions: readonly Distribu
     if (isFact && item.confidence !== '確認済み' && item.confidence !== '要再確認') out.push(`${at}：ルールの事実の確度は確認済みか要再確認にすること`);
     if (!isFact && item.confidence === '確認済み') out.push(`${at}：確認済みはルールの事実にだけ使う`);
     for (const g of [...item.support, ...item.counter]) if (!ledger.games.has(g)) out.push(`${at}：対局の一覧にない対局 ${g}`);
-    const support = independentCount(ledger, item.support);
-    const counter = independentCount(ledger, item.counter);
-    if (item.confidence === '支持' && !(support >= 2 && support > counter)) {
-      out.push(`${at}：支持には独立した2局以上の支持が要り、反例より多いこと（支持 ${support}・反例 ${counter}）`);
+    for (const g of [...item.support, ...item.counter]) {
+      if (ledger.players.get(g) === 4) out.push(`${at}：4人戦の対局 ${g} は「- 4人戦：」の行に書くこと（確度は人数ごとに数える）`);
     }
-    if (item.confidence === '定説' && !(support >= 3 && counter === 0)) {
-      out.push(`${at}：定説には独立した3局以上の支持と反例なしが要る（支持 ${support}・反例 ${counter}）`);
+    out.push(...countRule(ledger, at, item.confidence, item.support, item.counter));
+    const four = item.fourPlayer;
+    if (four !== null) {
+      const at4 = `${at}（4人戦）`;
+      if (four.confidence === null || !(CONFIDENCES as readonly string[]).includes(four.confidence) || four.confidence === '確認済み') {
+        out.push(`${at4}：確度が決まった語でない（${four.confidence ?? 'なし'}。確認済みは使わない）`);
+      }
+      for (const g of [...four.support, ...four.counter]) {
+        if (!ledger.games.has(g)) out.push(`${at4}：対局の一覧にない対局 ${g}`);
+        else if (ledger.players.get(g) !== 4) out.push(`${at4}：4人戦でない対局 ${g} を書いている`);
+      }
+      out.push(...countRule(ledger, at4, four.confidence, four.support, four.counter));
     }
   }
   const byId = new Map(ledger.items.map((i) => [i.id, i]));
