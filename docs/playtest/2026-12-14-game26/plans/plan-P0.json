@@ -1,71 +1,19 @@
 {
   "targets": [
+    "act:build:top",
     "act:drill:top",
-    "act:expedition:top",
-    "act:pioneer:normal"
+    "act:expedition:top"
   ],
   "last": {
+    "act:build:top": "自分が使った",
     "act:drill:top": "自分が使った",
-    "act:expedition:top": "自分が使った",
-    "act:pioneer:normal": "自分が使った"
+    "act:expedition:top": "自分が使った"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
-    {
-      "id": "PC11#1",
-      "kind": "planned",
-      "card": "PC11",
-      "slots": [
-        {
-          "cell": "F6",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "E7",
-          "terrain": null,
-          "building": "workshop"
-        },
-        {
-          "cell": "D5",
-          "terrain": null,
-          "building": "house"
-        },
-        {
-          "cell": "E5",
-          "terrain": "mountain",
-          "building": "workshop"
-        },
-        {
-          "cell": "E6",
-          "terrain": "mountain",
-          "building": "fort"
-        }
-      ],
-      "memo": {
-        "missing": 2,
-        "cells": {
-          "F6": "needBuilding",
-          "E7": "needBuilding",
-          "D5": "done",
-          "E5": "done",
-          "E6": "done"
-        },
-        "claims": [
-          1
-        ],
-        "others": {
-          "1": 0,
-          "2": 9,
-          "3": 8
-        },
-        "declarable": false,
-        "score": 0
-      }
-    },
     {
       "id": "park:3#1",
       "kind": "park",

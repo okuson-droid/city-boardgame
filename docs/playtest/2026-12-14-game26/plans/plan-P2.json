@@ -1,19 +1,96 @@
 {
   "targets": [
-    "act:import:normal",
+    "act:spread:normal",
+    "act:welfare:upper",
     "act:pioneer:normal",
-    "act:build:normal",
-    "act:spread:normal"
+    "act:import:top"
   ],
   "last": {
-    "act:import:normal": "自分が使った",
+    "act:spread:normal": "自分が使った",
+    "act:welfare:upper": "自分が使った",
     "act:pioneer:normal": "自分が使った",
-    "act:build:normal": "自分が使った",
-    "act:spread:normal": "自分が使った"
+    "act:import:top": "自分が使った"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP07",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "D3",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "D4",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "E3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "D5",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "D3": "done",
+          "D4": "done",
+          "E3": "done",
+          "D5": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 12
+      }
+    },
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP07",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "A4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "C4",
+          "terrain": "mountain",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A4": "done",
+          "B4": "done",
+          "C4": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 12
+      }
+    }
+  ]
 }

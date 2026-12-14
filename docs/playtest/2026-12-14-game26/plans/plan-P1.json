@@ -1,17 +1,17 @@
 {
   "targets": [
-    "act:import:upper",
     "act:pioneer:top",
-    "act:build:top"
+    "act:import:upper",
+    "act:pioneer:upper"
   ],
   "last": {
-    "act:import:upper": "空いている",
     "act:pioneer:top": "空いている",
-    "act:build:top": "空いている"
+    "act:import:upper": "空いている",
+    "act:pioneer:upper": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 2,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
     {
@@ -42,43 +42,17 @@
         }
       ],
       "memo": {
-        "missing": 4,
+        "missing": 0,
         "cells": {
-          "D6": "needLand",
-          "D5": "needLand",
-          "D4": "needLand",
-          "C4": "needLand"
+          "D6": "done",
+          "D5": "done",
+          "D4": "done",
+          "C4": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
-      }
-    },
-    {
-      "id": "park:1#1",
-      "kind": "park",
-      "card": "NP02",
-      "set": 1,
-      "slots": [
-        {
-          "cell": "E1",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "D1",
-          "terrain": "mountain",
-          "building": null
-        }
-      ],
-      "memo": {
-        "missing": null,
-        "cells": {},
-        "claims": [],
-        "others": {},
-        "declarable": false,
-        "score": 0
+        "score": 7
       }
     }
   ]
