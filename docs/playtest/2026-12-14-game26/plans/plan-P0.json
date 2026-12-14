@@ -1,62 +1,108 @@
 {
   "targets": [
-    "act:pioneer:upper",
-    "sc:02",
-    "act:drill:top"
+    "act:drill:top",
+    "act:expedition:top",
+    "act:pioneer:normal"
   ],
   "last": {
-    "act:pioneer:upper": "P1 が置いた（占有型でこのラウンドは使えない）",
-    "sc:02": "自分が獲得した",
-    "act:drill:top": "自分が使った"
+    "act:drill:top": "自分が使った",
+    "act:expedition:top": "自分が使った",
+    "act:pioneer:normal": "自分が使った"
   },
-  "round": 1,
-  "orderShown": 1,
-  "raidShown": 1,
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 2,
   "unavailable": "",
   "goals": [
     {
-      "id": "PC08#1",
+      "id": "PC11#1",
       "kind": "planned",
-      "card": "PC08",
+      "card": "PC11",
       "slots": [
         {
-          "cell": "D7",
-          "terrain": null,
-          "building": "shop"
+          "cell": "F6",
+          "terrain": "forest",
+          "building": null
         },
         {
-          "cell": "C7",
+          "cell": "E7",
+          "terrain": null,
+          "building": "workshop"
+        },
+        {
+          "cell": "D5",
+          "terrain": null,
+          "building": "house"
+        },
+        {
+          "cell": "E5",
+          "terrain": "mountain",
+          "building": "workshop"
+        },
+        {
+          "cell": "E6",
+          "terrain": "mountain",
+          "building": "fort"
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "F6": "needBuilding",
+          "E7": "needBuilding",
+          "D5": "done",
+          "E5": "done",
+          "E6": "done"
+        },
+        "claims": [
+          1
+        ],
+        "others": {
+          "1": 0,
+          "2": 9,
+          "3": 8
+        },
+        "declarable": false,
+        "score": 0
+      }
+    },
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP04",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "A6",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A7",
           "terrain": "mountain",
           "building": null
         },
         {
-          "cell": "B6",
-          "terrain": "plains",
+          "cell": "A8",
+          "terrain": "forest",
           "building": null
         },
         {
-          "cell": "A6",
-          "terrain": null,
-          "building": "workshop"
+          "cell": "B7",
+          "terrain": "plains",
+          "building": null
         }
       ],
       "memo": {
-        "missing": 3,
+        "missing": 1,
         "cells": {
-          "D7": "needBuilding",
-          "C7": "done",
-          "B6": "done",
-          "A6": "needLand"
+          "A6": "done",
+          "A7": "needLand",
+          "A8": "done",
+          "B7": "done"
         },
-        "claims": [
-          1,
-          3
-        ],
-        "others": {
-          "1": 0,
-          "2": 3,
-          "3": 0
-        },
+        "claims": [],
+        "others": {},
         "declarable": false,
         "score": 0
       }
