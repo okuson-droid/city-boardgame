@@ -1,19 +1,19 @@
 {
   "targets": [
-    "act:pioneer:top",
-    "act:import:top",
-    "act:welfare:top",
-    "sc:39"
+    "act:expedition:top",
+    "act:expedition:normal",
+    "act:welfare:normal",
+    "sc:25"
   ],
   "last": {
-    "act:pioneer:top": "空いている",
-    "act:import:top": "空いている",
-    "act:welfare:top": "空いている",
-    "sc:39": "P2 が獲得した"
+    "act:expedition:top": "自分が使った",
+    "act:expedition:normal": "自分が使った",
+    "act:welfare:normal": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "sc:25": "自分が獲得した"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -48,7 +48,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 12
+        "score": 30
       }
     }
   ]

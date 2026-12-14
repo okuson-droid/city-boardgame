@@ -1,60 +1,17 @@
 {
   "targets": [
     "act:welfare:top",
-    "act:import:top",
-    "act:pioneer:top"
+    "act:build:top",
+    "act:expedition:top"
   ],
   "last": {
-    "act:welfare:top": "空いている",
-    "act:import:top": "空いている",
-    "act:pioneer:top": "空いている"
+    "act:welfare:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:build:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "act:expedition:top": "P0 が置いた（占有型でこのラウンドは使えない）"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
-  "goals": [
-    {
-      "id": "PC03#1",
-      "kind": "planned",
-      "card": "PC03",
-      "slots": [
-        {
-          "cell": "B4",
-          "terrain": "mountain",
-          "building": "workshop"
-        },
-        {
-          "cell": "C4",
-          "terrain": null,
-          "building": "house"
-        },
-        {
-          "cell": "C3",
-          "terrain": "water",
-          "building": null
-        }
-      ],
-      "memo": {
-        "missing": 2,
-        "cells": {
-          "B4": "done",
-          "C4": "done",
-          "C3": "needLand"
-        },
-        "claims": [
-          3,
-          1,
-          0
-        ],
-        "others": {
-          "0": 0,
-          "1": 0,
-          "3": 0
-        },
-        "declarable": false,
-        "score": 0
-      }
-    }
-  ]
+  "goals": []
 }

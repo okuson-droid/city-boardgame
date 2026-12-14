@@ -1,19 +1,17 @@
 {
   "targets": [
-    "act:welfare:top",
-    "act:build:top",
     "act:import:top",
-    "sc:39"
+    "act:pioneer:top",
+    "act:build:top"
   ],
   "last": {
-    "act:welfare:top": "空いている",
-    "act:build:top": "空いている",
-    "act:import:top": "空いている",
-    "sc:39": "P2 が獲得した"
+    "act:import:top": "自分が使った",
+    "act:pioneer:top": "自分が使った",
+    "act:build:top": "自分が使った"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
   "goals": []
 }

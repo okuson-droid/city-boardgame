@@ -5,13 +5,13 @@
     "act:research:upper"
   ],
   "last": {
-    "act:pioneer:top": "空いている",
+    "act:pioneer:top": "P3 が置いた（占有型でこのラウンドは使えない）",
     "act:export:top": "空いている",
     "act:research:upper": "空いている"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -40,7 +40,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 5
       }
     }
   ]
