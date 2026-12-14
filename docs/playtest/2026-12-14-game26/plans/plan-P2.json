@@ -1,0 +1,58 @@
+{
+  "targets": [
+    "act:pioneer:normal",
+    "act:spread:normal",
+    "act:build:normal"
+  ],
+  "last": {
+    "act:pioneer:normal": "共有で使える",
+    "act:spread:normal": "共有で使える",
+    "act:build:normal": "共有で使える"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "PC05#1",
+      "kind": "planned",
+      "card": "PC05",
+      "slots": [
+        {
+          "cell": "D2",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "D1",
+          "terrain": null,
+          "building": "office"
+        },
+        {
+          "cell": "C2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "E2",
+          "terrain": null,
+          "building": "fort"
+        }
+      ],
+      "memo": {
+        "missing": 3,
+        "cells": {
+          "D2": "done",
+          "D1": "needBuilding",
+          "C2": "done",
+          "E2": "needLand"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    }
+  ]
+}
