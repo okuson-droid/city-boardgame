@@ -1,17 +1,25 @@
 {
   "targets": [
+    "act:welfare:top",
     "act:pioneer:top",
-    "act:import:upper",
-    "act:pioneer:upper"
+    "act:build:top",
+    "act:migration:top",
+    "sc:17",
+    "sc:19",
+    "sc:21"
   ],
   "last": {
+    "act:welfare:top": "空いている",
     "act:pioneer:top": "空いている",
-    "act:import:upper": "空いている",
-    "act:pioneer:upper": "空いている"
+    "act:build:top": "空いている",
+    "act:migration:top": "空いている",
+    "sc:17": "自分が獲得した",
+    "sc:19": "自分が獲得した",
+    "sc:21": "P2 が獲得した"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 3,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {

@@ -1,19 +1,63 @@
 {
   "targets": [
-    "act:import:normal",
+    "act:welfare:top",
+    "act:welfare:upper",
     "act:import:top",
-    "act:pioneer:upper",
-    "act:build:upper"
+    "act:pioneer:top",
+    "sc:21"
   ],
   "last": {
-    "act:import:normal": "自分が使った",
+    "act:welfare:top": "自分が使った",
+    "act:welfare:upper": "P1 が置いた（占有型でこのラウンドは使えない）",
     "act:import:top": "P2 が置いた（占有型でこのラウンドは使えない）",
-    "act:pioneer:upper": "自分が使った",
-    "act:build:upper": "自分が使った"
+    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "sc:21": "P2 が獲得した"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP06",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "C5",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "C6",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "D4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "C7",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 4,
+        "cells": {
+          "C5": "needLand",
+          "C6": "needLand",
+          "D4": "needLand",
+          "C7": "needLand"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    }
+  ]
 }

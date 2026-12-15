@@ -1,17 +1,19 @@
 {
   "targets": [
+    "act:pioneer:top",
     "act:build:top",
     "act:drill:top",
     "act:expedition:top"
   ],
   "last": {
+    "act:pioneer:top": "自分が使った",
     "act:build:top": "自分が使った",
     "act:drill:top": "自分が使った",
     "act:expedition:top": "自分が使った"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {
@@ -42,17 +44,17 @@
         }
       ],
       "memo": {
-        "missing": 1,
+        "missing": 0,
         "cells": {
           "A6": "done",
-          "A7": "needLand",
+          "A7": "done",
           "A8": "done",
           "B7": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 7
       }
     }
   ]
