@@ -1,19 +1,19 @@
 {
   "targets": [
-    "act:pioneer:top",
+    "act:welfare:upper",
     "act:build:top",
     "act:drill:top",
     "act:expedition:top"
   ],
   "last": {
-    "act:pioneer:top": "自分が使った",
+    "act:welfare:upper": "自分が使った",
     "act:build:top": "自分が使った",
     "act:drill:top": "自分が使った",
     "act:expedition:top": "自分が使った"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {

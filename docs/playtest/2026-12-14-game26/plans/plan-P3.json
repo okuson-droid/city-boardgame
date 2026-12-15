@@ -1,21 +1,19 @@
 {
   "targets": [
     "act:welfare:top",
-    "act:welfare:upper",
-    "act:import:top",
     "act:pioneer:top",
-    "sc:21"
+    "act:import:top",
+    "act:welfare:upper"
   ],
   "last": {
-    "act:welfare:top": "自分が使った",
-    "act:welfare:upper": "P1 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:top": "P2 が置いた（占有型でこのラウンドは使えない）",
-    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
-    "sc:21": "P2 が獲得した"
+    "act:welfare:top": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:top": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "act:import:top": "自分が使った",
+    "act:welfare:upper": "P0 が置いた（占有型でこのラウンドは使えない）"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -46,17 +44,12 @@
         }
       ],
       "memo": {
-        "missing": 4,
-        "cells": {
-          "C5": "needLand",
-          "C6": "needLand",
-          "D4": "needLand",
-          "C7": "needLand"
-        },
+        "missing": null,
+        "cells": {},
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 15
       }
     }
   ]

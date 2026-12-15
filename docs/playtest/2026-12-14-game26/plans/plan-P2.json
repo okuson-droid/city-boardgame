@@ -6,14 +6,14 @@
     "sc:21"
   ],
   "last": {
-    "act:welfare:top": "空いている",
-    "act:import:top": "空いている",
-    "act:pioneer:normal": "共有で使える",
+    "act:welfare:top": "自分が使った",
+    "act:import:top": "P3 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:normal": "自分が使った",
     "sc:21": "自分が獲得した"
   },
   "round": 5,
-  "orderShown": 4,
-  "raidShown": 4,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -54,7 +54,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 12
+        "score": 15
       }
     },
     {
@@ -89,7 +89,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 12
+        "score": 15
       }
     }
   ]
