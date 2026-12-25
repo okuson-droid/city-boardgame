@@ -145,6 +145,9 @@ const countRule = (ledger: Ledger, at: string, confidence: string | null, suppor
   if (confidence === '定説' && !(support >= 3 && counter === 0)) {
     return [`${at}：定説には独立した3局以上の支持と反例なしが要る（支持 ${support}・反例 ${counter}）`];
   }
+  if (confidence === '棄却' && !(counter >= 2 && counter >= support)) {
+    return [`${at}：棄却には独立した2局以上の反例が要り、反例が支持の数以上であること（支持 ${support}・反例 ${counter}）`];
+  }
   return [];
 };
 
@@ -175,9 +178,9 @@ export const checkLedger = (ledgerText: string, distributions: readonly Distribu
     const four = item.fourPlayer;
     if (four !== null) {
       const at4 = `${at}（4人戦）`;
-      if (four.confidence === null || !(CONFIDENCES as readonly string[]).includes(four.confidence) || four.confidence === '確認済み') {
-        out.push(`${at4}：確度が決まった語でない（${four.confidence ?? 'なし'}。確認済みは使わない）`);
-      }
+      // 4人戦の行は棄却も書ける（人数ごとに棄却する、ユーザー決定 2026-12-25）。
+      const fourOk = four.confidence !== null && four.confidence !== '確認済み' && ((CONFIDENCES as readonly string[]).includes(four.confidence) || four.confidence === '棄却');
+      if (!fourOk) out.push(`${at4}：確度が決まった語でない（${four.confidence ?? 'なし'}。確認済みは使わない）`);
       for (const g of [...four.support, ...four.counter]) {
         if (!ledger.games.has(g)) out.push(`${at4}：対局の一覧にない対局 ${g}`);
         else if (ledger.players.get(g) !== 4) out.push(`${at4}：4人戦でない対局 ${g} を書いている`);

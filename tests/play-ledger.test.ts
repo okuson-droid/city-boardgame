@@ -230,6 +230,11 @@ describe('play:ledger-check（指示書 2026-12-08 5-2）', () => {
     // 局全体で判定する項目は「G24 局」で数える（ユーザー決定 2026-12-14）
     expect(parseLedger(perGame).items.find((i) => i.id === 'K-001')?.fourPlayer?.support).toEqual(['G24', 'G25']);
     expect(checkLedger(perGame, DISTS)).toEqual([]);
+    // 4人戦の行は棄却を書ける。反例2局以上で反例が支持以上（ユーザー決定 2026-12-25）
+    const rejectFour = LEDGER.replace('4人戦：確度：仮説　支持：G25 P3（192、相手は G24 の豪商196）　反例：なし', '4人戦：確度：棄却　支持：なし　反例：G24 P1（196）、G25 P3（192）');
+    expect(checkLedger(rejectFour, DISTS)).toEqual([]);
+    const weakReject = LEDGER.replace('4人戦：確度：仮説　支持：G25 P3（192、相手は G24 の豪商196）　反例：なし', '4人戦：確度：棄却　支持：なし　反例：G25 P3（192）');
+    expect(checkLedger(weakReject, DISTS).some((v) => v.startsWith('K-001（4人戦）') && v.includes('棄却には'))).toBe(true);
     const strongFour = LEDGER.replace('4人戦：確度：仮説　支持：G25 P3（192、相手は G24 の豪商196）', '4人戦：確度：支持　支持：G25 P3（192）、G24 P1（196）');
     expect(checkLedger(strongFour, DISTS)).toEqual([]);
   });
