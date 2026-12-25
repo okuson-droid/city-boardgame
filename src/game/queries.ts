@@ -523,6 +523,7 @@ export {
   type NatureParkProgress,
   type ParkFit,
   type ParkSetProgress,
+  type ParkShape,
   type PlannedCityProgress,
 } from './goals.ts';
 export { parkFitAt, plannedFitAt, type FitSlot } from './prospect.ts';

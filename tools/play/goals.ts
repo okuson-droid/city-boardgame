@@ -196,6 +196,18 @@ export const goalNotices = (state: GameState, seat: number, goals: readonly Goal
       changes.push({ line: `${g.card} を${now.claims.indexOf(seat) + 1}位で達成した。登録から外した（次は show --only goals）`, priority: 1 });
       return [];
     }
+    // 自然公園の組が、登録した土地と別の土地で数えられているときは「崩れた」と出さず、登録をその土地に移す
+    // （ゲーム26：達成済みの park:3#1 が別の土地で「崩れた」と出た）。
+    if (g.kind === 'park' && typeof fitNow(state, seat, g, d) === 'string') {
+      const counted = queries.natureParkProgress(state, d, seat)?.sets.find((x) => x.set === g.set)?.counted ?? null;
+      const player = playerOf(state, seat);
+      if (counted !== null && player !== undefined) {
+        const slots = counted.map((cell) => ({ cell, terrain: player.land[cell] ?? null, building: null }));
+        const moved: GoalEntry = { ...g, slots, memo: EMPTY_MEMO };
+        changes.push({ line: `${label(g)} は別の土地（${counted.join('・')}）で数えている。登録をその土地に移した`, priority: 3 });
+        return [{ ...moved, memo: memoOf(state, seat, moved, d) }];
+      }
+    }
     changes.push(...goalChange(state, seat, g, now, d));
     return [{ ...g, memo: now }];
   });
@@ -254,16 +266,28 @@ const cityStatus = (p: queries.PlannedCityProgress, seat: number): string => {
   return `${head}｜${next}${p.declarable ? '｜★ いま宣言できる' : ''}${others === '' ? '' : `｜他の席 ${others}`}`;
 };
 
-const fitLines = (fits: readonly (queries.GoalFit & { gain?: number })[], all: boolean, indent: string, head = indent): string[] => {
+type FitView = queries.GoalFit & { gain?: number; alone?: boolean };
+
+const fitLines = (fits: readonly FitView[], all: boolean, indent: string, head = indent): string[] => {
   if (fits.length === 0) return [`${head}当てはめなし（この盤面では作れない）`];
-  const gain = (f: { gain?: number }): string => (f.gain === undefined ? '' : `（+${f.gain}点）`);
-  const line = (f: queries.GoalFit & { gain?: number }): string =>
+  const gain = (f: FitView): string => (f.gain === undefined ? '' : `（+${f.gain}点${f.alone === true && fits[0]?.alone !== true ? '、ほかの組と重ならない' : ''}）`);
+  const line = (f: FitView): string =>
     `${indent}#${f.number}${f.number === 1 ? '（いちばん近い）' : ''} あと${f.placement.steps}${gain(f)}：${needsText(f.placement)}`;
   const [first, ...rest] = fits;
   if (first === undefined) return [];
-  const lines = all ? fits.map(line) : [line(first), ...(rest.length > 0 ? [`${indent}${rest.map((f) => `#${f.number} あと${f.placement.steps}${gain(f)}`).join('・')}（--all で詳しく）`] : [])];
+  // 近い順の候補がほかの組と土地を共有するときに足した「重ならない」当てはめは、--all でなくても置き方まで出す（ゲーム26の要望）。
+  const alone = rest.filter((f) => f.alone === true && first.alone !== true);
+  const brief = rest.filter((f) => !alone.includes(f));
+  const lines = all
+    ? fits.map(line)
+    : [line(first), ...alone.map(line), ...(brief.length > 0 ? [`${indent}${brief.map((f) => `#${f.number} あと${f.placement.steps}${gain(f)}`).join('・')}（--all で詳しく）`] : [])];
   return lines.map((l, i) => (i === 0 ? `${head}${l.slice(indent.length)}` : l));
 };
+
+const SHAPE_TEXT: Readonly<Record<queries.ParkShape, string>> = { line: '直線', triangle: '三角', bent: '折れ' };
+
+/** セットの定義の文（「森林・水場の直線」）。 */
+const setDefinition = (s: queries.ParkSetProgress): string => `${s.terrains.map((t) => queries.terrainLabel(t)).join('・')}の${SHAPE_TEXT[s.shape]}`;
 
 /** show --only goals の行（目安30行以内）。 */
 export const goalsSection = (state: GameState, seat: number, goals: readonly GoalEntry[], all: boolean, d: GameData = GAME_DATA): string[] => {
@@ -276,7 +300,7 @@ export const goalsSection = (state: GameState, seat: number, goals: readonly Goa
     if (!p.selfClaimed && p.ifNow !== null) lines.push(...fitLines(p.fits, all, '  '));
   }
   if (park !== null) {
-    lines.push(`公園 ${park.card}（いま${park.score}点。${park.sets.map((s) => `組${s.set} ${s.size}枚${s.points}点`).join('・')}）`);
+    lines.push(`公園 ${park.card}（いま${park.score}点。${park.sets.map((s) => `組${s.set} ${s.size}枚${s.points}点［${setDefinition(s)}］`).join('・')}。回転は可・鏡像は不可、同じ組は1つだけ数え、組どうしは土地を共有しない）`);
     for (const s of park.sets) {
       if (s.counted !== null) {
         const fragile = s.fragile.length === 0 ? '建てても別の配置で数える' : `建てると下がる：${s.fragile.join('・')}`;
@@ -288,7 +312,8 @@ export const goalsSection = (state: GameState, seat: number, goals: readonly Goa
     // +N 点は公園の点の増分である。ほかの組と土地を共有する置き方では、その組の数え直しを引いた差になる（ゲーム21の要望）。
     if (park.sets.some((s) => s.fits.some((f) => f.gain !== undefined && f.gain < s.points)))
       lines.push('  （+N点が組の点より小さい置き方は、土地を共有するほかの組を数えなくなる分を引いた増分）');
-    if (park.oneTile.length > 0) lines.push(`  あと1枚で増える：${park.oneTile.map((t) => `${t.cell} に${queries.terrainLabel(t.terrain)}（+${t.gain}点）`).join('・')}`);
+    const setsText = (sets: readonly number[]): string => (sets.length === 0 ? '' : `、${sets.map((n) => `組${n}`).join('・')}`);
+    if (park.oneTile.length > 0) lines.push(`  あと1枚で増える：${park.oneTile.map((t) => `${t.cell} に${queries.terrainLabel(t.terrain)}（+${t.gain}点${setsText(t.sets)}）`).join('・')}`);
   }
   lines.push(goals.length === 0 ? '登録：なし（plan --seat <席> --goal PC01#1,park:2#1 で最大3件）' : `登録：${goals.map((g) => g.id).join('・')}（plan --seat <席> で一覧）`);
   return lines;

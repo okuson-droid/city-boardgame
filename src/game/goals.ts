@@ -45,13 +45,21 @@ export type PlannedCityProgress = {
 export type ParkFit = GoalFit & {
   /** その当てはめを満たしたときの自然公園の得点の増え方（最大の割り当てでの合計の差）。 */
   readonly gain: number;
+  /** ほかの組と土地を共有せず、組の点がそのまま増える当てはめ（gain が組の点以上）。近い順の候補に入らないときも1件足す（ゲーム26の要望）。 */
+  readonly alone: boolean;
 };
+
+/** 自然公園のセットの形（ゲーム24〜26の要望）。直線・三角（3枚が互いに隣り合う）・折れ（それ以外）。 */
+export type ParkShape = 'line' | 'triangle' | 'bent';
 
 export type ParkSetProgress = {
   /** カードの中のセットの番号（1始まり）。 */
   readonly set: number;
   readonly size: number;
   readonly points: number;
+  /** カードに書かれた土地の種類（カードの順）と形。 */
+  readonly terrains: readonly Terrain[];
+  readonly shape: ParkShape;
   /** いまの最大の割り当てで数えられているマス。数えられていなければ null。 */
   readonly counted: readonly CellId[] | null;
   /** 数えられているマスのうち、建てると自然公園の得点が下がるマス（別の配置で埋め合わせられないマス）。 */
@@ -67,7 +75,7 @@ export type NatureParkProgress = {
   readonly score: number;
   readonly sets: readonly ParkSetProgress[];
   /** 土地タイルを1枚置くと得点が増えるマスと種類（いま置けるマスに限る、増え方の大きい順に最大3件）。 */
-  readonly oneTile: readonly { readonly cell: CellId; readonly terrain: Terrain; readonly gain: number }[];
+  readonly oneTile: readonly { readonly cell: CellId; readonly terrain: Terrain; readonly gain: number; readonly sets: readonly number[] }[];
 };
 
 const CELL_INDEX = new Map(CELL_IDS.map((id, i) => [id, i]));
@@ -142,6 +150,30 @@ const scoreWith = (d: GameData, player: PlayerState, tiles: readonly { cell: Cel
   return natureParkScore(d, { ...player, land });
 };
 
+/** ほかの組と重ならない当てはめを探すときに得点を数え直す上限（近い順にこの数まで）。 */
+const ALONE_SEARCH_LIMIT = 200;
+
+/** セットの形。アキシャル座標で q・r・q+r のどれかがそろえば直線、3枚が互いに隣り合えば三角。 */
+const shapeOf = (cells: readonly { q: number; r: number }[]): ParkShape => {
+  const same = (f: (c: { q: number; r: number }) => number): boolean => cells.every((c) => f(c) === f(cells[0] ?? c));
+  if (cells.length <= 2 || same((c) => c.q) || same((c) => c.r) || same((c) => c.q + c.r)) return 'line';
+  const adjacent = (a: { q: number; r: number }, b: { q: number; r: number }): boolean => {
+    const dq = a.q - b.q;
+    const dr = a.r - b.r;
+    return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) === 1;
+  };
+  if (cells.length === 3 && cells.every((a, i) => cells.every((b, j) => i === j || adjacent(a, b)))) return 'triangle';
+  return 'bent';
+};
+
+/** 土地タイルを足した写しで新しく数えられるセットの番号（1始まり）。 */
+const newlyCounted = (d: GameData, player: PlayerState, before: readonly (readonly CellId[] | null)[], tiles: readonly { cell: CellId; terrain: Terrain }[]): number[] => {
+  const land = { ...player.land };
+  for (const t of tiles) land[t.cell] = t.terrain;
+  const after = natureParkAssignment(d, { ...player, land }).chosen;
+  return after.flatMap((c, i) => (c !== null && (before[i] ?? null) === null ? [i + 1] : []));
+};
+
 /** 自然公園の進み具合（指示書 2026-12-09 2-1）。自然公園カードがない・盤面がまだないなら null。 */
 export const natureParkProgress = (state: GameState, d: GameData, seat: number): NatureParkProgress | null => {
   const player = state.players[seat];
@@ -153,27 +185,42 @@ export const natureParkProgress = (state: GameState, d: GameData, seat: number):
   const prospect = natureParkProspect(d, player, card, Number.MAX_SAFE_INTEGER);
   const sets = prospect.sets.map((s): ParkSetProgress => {
     const counted = assignment.chosen[s.index] ?? null;
+    const def = card.sets[s.index]?.cells ?? [];
+    const terrains = def.map((c) => c.terrain);
+    const shape = shapeOf(def);
     if (counted !== null) {
       const set = card.sets[s.index];
       const slots: FitSlot[] = counted.map((cell) => ({ cell, terrain: player.land[cell] ?? null, building: null }));
       const placement = parkFitAt(d, player, slots);
-      const fits = typeof placement === 'string' || set === undefined ? [] : [{ number: 1, slots, placement, gain: 0 }];
+      const fits = typeof placement === 'string' || set === undefined ? [] : [{ number: 1, slots, placement, gain: 0, alone: false }];
       const fragile = counted.filter((cell) => natureParkScore(d, { ...player, buildings: { ...player.buildings, [cell]: 'house' } }) < score);
-      return { set: s.index + 1, size: s.size, points: s.points, counted, fragile, fits, fitCount: fits.length };
+      return { set: s.index + 1, size: s.size, points: s.points, terrains, shape, counted, fragile, fits, fitCount: fits.length };
     }
     const all = [...s.placements].sort(byNearness);
-    const fits = all.slice(0, GOAL_FIT_LIMIT).map((placement, i) => ({
-      number: i + 1,
-      slots: slotsOf(placement),
-      placement,
-      gain: scoreWith(d, player, placement.slots.filter((x) => x.status === 'needLand').map((x) => ({ cell: x.cell, terrain: x.terrain ?? 'forest' }))) - score,
-    }));
-    return { set: s.index + 1, size: s.size, points: s.points, counted: null, fragile: [], fits, fitCount: all.length };
+    const fitOf = (placement: ProspectPlacement, i: number): ParkFit => {
+      const gain = scoreWith(d, player, placement.slots.filter((x) => x.status === 'needLand').map((x) => ({ cell: x.cell, terrain: x.terrain ?? 'forest' }))) - score;
+      return { number: i + 1, slots: slotsOf(placement), placement, gain, alone: gain >= s.points };
+    };
+    const fits = all.slice(0, GOAL_FIT_LIMIT).map(fitOf);
+    if (!fits.some((f) => f.alone)) {
+      // 近い順の候補がどれもほかの組と土地を共有するときは、重ならない当てはめのうちいちばん近いものを1件足す（番号は近い順の通し番号）。
+      for (let i = GOAL_FIT_LIMIT; i < Math.min(all.length, ALONE_SEARCH_LIMIT); i += 1) {
+        const placement = all[i];
+        if (placement === undefined) break;
+        const f = fitOf(placement, i);
+        if (f.alone) {
+          fits.push(f);
+          break;
+        }
+      }
+    }
+    return { set: s.index + 1, size: s.size, points: s.points, terrains, shape, counted: null, fragile: [], fits, fitCount: all.length };
   });
   const oneTile = placeableCells(player)
     .flatMap((cell) => TERRAINS.map((terrain) => ({ cell, terrain, gain: scoreWith(d, player, [{ cell, terrain }]) - score })))
     .filter((t) => t.gain > 0)
     .sort((a, b) => b.gain - a.gain || (CELL_INDEX.get(a.cell) ?? 0) - (CELL_INDEX.get(b.cell) ?? 0) || TERRAINS.indexOf(a.terrain) - TERRAINS.indexOf(b.terrain))
-    .slice(0, GOAL_FIT_LIMIT);
+    .slice(0, GOAL_FIT_LIMIT)
+    .map((t) => ({ ...t, sets: newlyCounted(d, player, assignment.chosen, [t]) }));
   return { card: card.id, score, sets, oneTile };
 };

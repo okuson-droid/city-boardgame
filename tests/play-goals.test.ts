@@ -373,3 +373,68 @@ describe('show --only goals（指示書 2026-12-09 2-2・3）', () => {
     }
   }, 300_000);
 });
+
+describe('自然公園の組の出し方（ゲーム24〜26の要望）', () => {
+  it('組の定義（種類と形）がカードと一致し、あと1枚の置き方に新しく数える組を添え、重ならない当てはめは組の点がそのまま増える', async () => {
+    // rules.md v0.8 14-3-1〜14-3-4（同じ組は1つだけ数え、組どうしは土地を共有しない）、19-1-5（回転は可・鏡像は不可）
+    await yieldToRunner();
+    let alone = 0;
+    let labelled = 0;
+    for (const state of states()) {
+      for (const player of state.players) {
+        const park = queries.natureParkProgress(state, d, player.index);
+        if (park === null) continue;
+        const card = d.natureParkCards.find((c) => c.id === park.card);
+        const before = park.sets.map((s) => s.counted);
+        for (const s of park.sets) {
+          const def = card?.sets[s.set - 1]?.cells ?? [];
+          expect(s.terrains).toEqual(def.map((c) => c.terrain));
+          if (def.length === 2) expect(s.shape).toBe('line');
+          for (const f of s.fits) {
+            expect(f.alone).toBe(s.counted === null && f.gain >= s.points);
+            if (f.alone) alone += 1;
+          }
+        }
+        for (const t of park.oneTile) {
+          const after = queries.natureParkProgress({ ...state, players: state.players.map((p) => (p.index === player.index ? { ...p, land: { ...p.land, [t.cell]: t.terrain } } : p)) }, d, player.index);
+          const newly = (after?.sets ?? []).filter((x) => x.counted !== null && before[x.set - 1] === null).map((x) => x.set);
+          expect(t.sets).toEqual(newly);
+          labelled += t.sets.length;
+        }
+      }
+    }
+    expect(alone).toBeGreaterThan(0);
+    expect(labelled).toBeGreaterThan(0);
+  }, 300_000);
+
+  it('show --only goals に組の定義を出す', () => {
+    // rules.md v0.8 14-3-1
+    const state = states().find((s) => queries.natureParkProgress(s, d, 0) !== null);
+    if (state === undefined) throw new Error('局面がない');
+    const text = goalsSection(state, 0, [], false).join('\n');
+    expect(text).toMatch(/組1 2枚\d+点［[^］]+の直線］/);
+    expect(text).toContain('鏡像は不可');
+  });
+
+  it('登録した組が別の土地で数えられているときは「崩れた」と出さず、登録をその土地に移す', () => {
+    // rules.md v0.8 14-3-2（数えるのは得点が最大になる割り当て）。ゲーム26 P3 の報告
+    for (const state of states()) {
+      for (const player of state.players) {
+        const set = queries.natureParkProgress(state, d, player.index)?.sets.find((s) => s.counted !== null);
+        if (set === undefined || set.counted === null) continue;
+        const [first, ...rest] = set.counted;
+        if (first === undefined) continue;
+        const actual = player.land[first];
+        const wrong = (['forest', 'water', 'mountain', 'plains'] as const).find((t) => t !== actual) ?? 'forest';
+        const slots = [{ cell: first, terrain: wrong, building: null }, ...rest.map((cell) => ({ cell, terrain: player.land[cell] ?? null, building: null }))];
+        const goal: GoalEntry = { id: `park:${set.set}#1`, kind: 'park', card: 'x', set: set.set, slots, memo: { missing: 0, cells: {}, claims: [], others: {}, declarable: false, score: 0 } };
+        const { lines, goals } = goalNotices(state, player.index, [goal]);
+        expect(lines.some((l) => l.includes('崩れた'))).toBe(false);
+        expect(lines.some((l) => l.includes('で数えている'))).toBe(true);
+        expect(goals[0]?.slots.map((s) => s.cell)).toEqual(set.counted);
+        return;
+      }
+    }
+    throw new Error('数えている組のある局面がない');
+  });
+});
