@@ -188,6 +188,11 @@ describe('全体の目標の登録（指示書 2026-12-09 2-2）', () => {
     expect(() => parseGoals('PC99#1', state, seat)).toThrow(/書ける形/);
     expect(() => parseGoals(`${progress.card}#9`, state, seat)).toThrow(/当てはめの番号がない/);
     expect(() => parseGoals('xyz', state, seat)).toThrow(/書ける形/);
+    // 1件でも誤りがあれば全件を登録せず、そのことを出す。数えている組は #1 だけ（ゲーム27 P1）
+    expect(() => parseGoals(`${progress.card}#1,xyz`, state, seat)).toThrow(/ほかの件も登録しなかった/);
+    const counted = states().flatMap((st) => st.players.map((p) => ({ st, p: p.index, set: queries.natureParkProgress(st, d, p.index)?.sets.find((x) => x.counted !== null) }))).find((x) => x.set !== undefined);
+    const cs = counted?.set;
+    if (counted !== undefined && cs !== undefined) expect(() => parseGoals(`park:${cs.set}#2`, counted.st, counted.p)).toThrow(/もう数えている/);
     expect(() => parseGoals(Array.from({ length: MAX_GOALS + 1 }, () => `${progress.card}#1`).join(','), state, seat)).toThrow(/3 件まで/);
     const dir = mkdtempSync(join(tmpdir(), 'goals-'));
     const file = join(dir, 'plan-P0.json');

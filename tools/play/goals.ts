@@ -93,7 +93,8 @@ export const parseGoals = (spec: string, state: GameState, seat: number, d: Game
   const planned = queries.plannedCityProgress(state, d, seat);
   const park = queries.natureParkProgress(state, d, seat);
   return items.map((item) => {
-    const bad = (why: string): PlayError => new PlayError(`${why}：${item}（書ける形：${FORMS}。候補は show --only goals）`);
+    // 1件でも誤りがあれば、ほかの件も登録しない（ゲーム27：誤りのない PC11#1 も入らなかったのに打ち手は気づかなかった）。
+    const bad = (why: string): PlayError => new PlayError(`${why}：${item}（ほかの件も登録しなかった。書ける形：${FORMS}。候補は show --only goals）`);
     const city = /^(PC\d+)#(\d+)$/.exec(item);
     const set = /^park:(\d+)#(\d+)$/.exec(item);
     let entry: Omit<GoalEntry, 'memo'>;
@@ -109,7 +110,7 @@ export const parseGoals = (spec: string, state: GameState, seat: number, d: Game
       const sp = park?.sets.find((s) => s.set === Number(set[1]));
       if (park === null || sp === undefined) throw bad(`自然公園の組の番号がない（1〜${park?.sets.length ?? 0}）`);
       const fit = sp.fits.find((f) => f.number === Number(set[2]));
-      if (fit === undefined) throw bad(`当てはめの番号がない（1〜${sp.fits.length}）`);
+      if (fit === undefined) throw bad(sp.counted !== null ? `組${sp.set} はもう数えている（登録できるのは #1 だけ）` : `当てはめの番号がない（1〜${sp.fits.length}）`);
       entry = { id: item, kind: 'park', card: park.card, set: sp.set, slots: fit.slots };
     } else {
       throw bad('知らない目標の書き方である');
