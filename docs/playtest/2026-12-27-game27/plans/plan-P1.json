@@ -1,0 +1,49 @@
+{
+  "targets": [
+    "act:build:top"
+  ],
+  "last": {
+    "act:build:top": "P3 が置いた（占有型でこのラウンドは使えない）"
+  },
+  "round": 1,
+  "orderShown": 1,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:2#3",
+      "kind": "park",
+      "card": "NP04",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "D2",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E2",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "E1",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "D2": "done",
+          "E2": "done",
+          "E1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    }
+  ]
+}

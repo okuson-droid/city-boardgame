@@ -1,0 +1,103 @@
+{
+  "targets": [
+    "act:import:upper",
+    "act:pioneer:normal",
+    "act:build:normal"
+  ],
+  "last": {
+    "act:import:upper": "空いている",
+    "act:pioneer:normal": "共有で使える",
+    "act:build:normal": "共有で使える"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "PC12#1",
+      "kind": "planned",
+      "card": "PC12",
+      "slots": [
+        {
+          "cell": "C2",
+          "terrain": "water",
+          "building": "shop"
+        },
+        {
+          "cell": "D1",
+          "terrain": null,
+          "building": "house"
+        },
+        {
+          "cell": "C1",
+          "terrain": null,
+          "building": "shop"
+        },
+        {
+          "cell": "E1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B1",
+          "terrain": "mountain",
+          "building": "workshop"
+        }
+      ],
+      "memo": {
+        "missing": 3,
+        "cells": {
+          "C2": "done",
+          "D1": "done",
+          "C1": "done",
+          "E1": "needBuilding",
+          "B1": "needLand"
+        },
+        "claims": [],
+        "others": {
+          "0": 7,
+          "1": 6,
+          "3": 7
+        },
+        "declarable": false,
+        "score": 0
+      }
+    },
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP03",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "E3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "F2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "F1",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 1,
+        "cells": {
+          "E3": "needLand",
+          "F2": "done",
+          "F1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    }
+  ]
+}

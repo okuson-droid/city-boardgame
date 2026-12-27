@@ -1,0 +1,19 @@
+{
+  "targets": [
+    "act:pioneer:normal",
+    "sc:19",
+    "act:expedition:top",
+    "act:drill:top"
+  ],
+  "last": {
+    "act:pioneer:normal": "自分が使った",
+    "sc:19": "自分が獲得した",
+    "act:expedition:top": "自分が使った",
+    "act:drill:top": "自分が使った"
+  },
+  "round": 1,
+  "orderShown": 1,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": []
+}
