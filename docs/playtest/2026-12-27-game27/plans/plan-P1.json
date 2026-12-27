@@ -1,15 +1,17 @@
 {
   "targets": [
-    "act:pioneer:upper",
-    "act:build:top"
+    "act:pioneer:top",
+    "act:spread:upper",
+    "act:drill:upper"
   ],
   "last": {
-    "act:pioneer:upper": "空いている",
-    "act:build:top": "空いている"
+    "act:pioneer:top": "自分が使った",
+    "act:spread:upper": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:drill:upper": "自分が使った"
   },
   "round": 3,
   "orderShown": 3,
-  "raidShown": 2,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
     {
@@ -40,17 +42,17 @@
         }
       ],
       "memo": {
-        "missing": 4,
+        "missing": 0,
         "cells": {
-          "E3": "needLand",
-          "E4": "needLand",
-          "E5": "needLand",
-          "F4": "needLand"
+          "E3": "done",
+          "E4": "done",
+          "E5": "done",
+          "F4": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 8
+        "score": 15
       }
     },
     {
@@ -85,7 +87,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 8
+        "score": 15
       }
     }
   ]

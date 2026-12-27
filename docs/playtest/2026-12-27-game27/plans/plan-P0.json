@@ -2,18 +2,48 @@
   "targets": [
     "act:expedition:top",
     "act:drill:top",
-    "plan:PC13",
-    "act:migration:normal"
+    "act:migration:normal",
+    "act:spread:normal"
   ],
   "last": {
     "act:expedition:top": "自分が使った",
     "act:drill:top": "自分が使った",
-    "plan:PC13": "自分が達成",
-    "act:migration:normal": "自分が使った"
+    "act:migration:normal": "自分が使った",
+    "act:spread:normal": "共有で使える"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP06",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "A6",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A5",
+          "terrain": "mountain",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "A6": "needLand",
+          "A5": "needLand"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    }
+  ]
 }
