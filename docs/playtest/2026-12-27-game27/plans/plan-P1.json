@@ -1,17 +1,17 @@
 {
   "targets": [
     "act:pioneer:top",
-    "act:spread:upper",
-    "act:drill:upper"
+    "act:build:top",
+    "act:spread:upper"
   ],
   "last": {
-    "act:pioneer:top": "自分が使った",
-    "act:spread:upper": "P0 が置いた（占有型でこのラウンドは使えない）",
-    "act:drill:upper": "自分が使った"
+    "act:pioneer:top": "空いている",
+    "act:build:top": "空いている",
+    "act:spread:upper": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {

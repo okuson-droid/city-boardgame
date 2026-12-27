@@ -1,49 +1,19 @@
 {
   "targets": [
-    "act:expedition:top",
+    "act:welfare:top",
+    "act:import:upper",
     "act:drill:top",
-    "act:migration:normal",
-    "act:spread:normal"
+    "act:expedition:top"
   ],
   "last": {
-    "act:expedition:top": "自分が使った",
+    "act:welfare:top": "自分が使った",
+    "act:import:upper": "P3 が置いた（占有型でこのラウンドは使えない）",
     "act:drill:top": "自分が使った",
-    "act:migration:normal": "自分が使った",
-    "act:spread:normal": "共有で使える"
+    "act:expedition:top": "自分が使った"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
-  "goals": [
-    {
-      "id": "park:1#1",
-      "kind": "park",
-      "card": "NP06",
-      "set": 1,
-      "slots": [
-        {
-          "cell": "A6",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "A5",
-          "terrain": "mountain",
-          "building": null
-        }
-      ],
-      "memo": {
-        "missing": 2,
-        "cells": {
-          "A6": "needLand",
-          "A5": "needLand"
-        },
-        "claims": [],
-        "others": {},
-        "declarable": false,
-        "score": 0
-      }
-    }
-  ]
+  "goals": []
 }
