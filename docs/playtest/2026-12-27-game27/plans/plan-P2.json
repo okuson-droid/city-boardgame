@@ -6,64 +6,14 @@
   ],
   "last": {
     "act:import:upper": "空いている",
-    "act:pioneer:normal": "共有で使える",
+    "act:pioneer:normal": "自分が使った",
     "act:build:normal": "共有で使える"
   },
   "round": 2,
   "orderShown": 2,
-  "raidShown": 1,
+  "raidShown": 2,
   "unavailable": "",
   "goals": [
-    {
-      "id": "PC12#1",
-      "kind": "planned",
-      "card": "PC12",
-      "slots": [
-        {
-          "cell": "C2",
-          "terrain": "water",
-          "building": "shop"
-        },
-        {
-          "cell": "D1",
-          "terrain": null,
-          "building": "house"
-        },
-        {
-          "cell": "C1",
-          "terrain": null,
-          "building": "shop"
-        },
-        {
-          "cell": "E1",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "B1",
-          "terrain": "mountain",
-          "building": "workshop"
-        }
-      ],
-      "memo": {
-        "missing": 3,
-        "cells": {
-          "C2": "done",
-          "D1": "done",
-          "C1": "done",
-          "E1": "needBuilding",
-          "B1": "needLand"
-        },
-        "claims": [],
-        "others": {
-          "0": 7,
-          "1": 6,
-          "3": 7
-        },
-        "declarable": false,
-        "score": 0
-      }
-    },
     {
       "id": "park:2#1",
       "kind": "park",
@@ -87,16 +37,45 @@
         }
       ],
       "memo": {
-        "missing": 1,
+        "missing": 0,
         "cells": {
-          "E3": "needLand",
+          "E3": "done",
           "F2": "done",
           "F1": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 5
+      }
+    },
+    {
+      "id": "park:1#5",
+      "kind": "park",
+      "card": "NP03",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "B2",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A2",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "B2": "needLand",
+          "A2": "needLand"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 5
       }
     }
   ]

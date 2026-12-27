@@ -1,17 +1,60 @@
 {
   "targets": [
+    "act:pioneer:upper",
     "act:build:top"
   ],
   "last": {
-    "act:build:top": "P3 が置いた（占有型でこのラウンドは使えない）"
+    "act:pioneer:upper": "空いている",
+    "act:build:top": "空いている"
   },
-  "round": 1,
-  "orderShown": 1,
-  "raidShown": 1,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 2,
   "unavailable": "",
   "goals": [
     {
-      "id": "park:2#3",
+      "id": "park:3#2",
+      "kind": "park",
+      "card": "NP04",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "E3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E4",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "E5",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "F4",
+          "terrain": "plains",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 4,
+        "cells": {
+          "E3": "needLand",
+          "E4": "needLand",
+          "E5": "needLand",
+          "F4": "needLand"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    },
+    {
+      "id": "park:2#1",
       "kind": "park",
       "card": "NP04",
       "set": 2,

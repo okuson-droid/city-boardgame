@@ -1,16 +1,18 @@
 {
   "targets": [
-    "act:build:upper",
-    "act:migration:normal"
+    "act:pioneer:top",
+    "act:welfare:upper",
+    "act:build:top"
   ],
   "last": {
-    "act:build:upper": "自分が使った",
-    "act:migration:normal": "自分が使った"
+    "act:pioneer:top": "自分が使った",
+    "act:welfare:upper": "自分が使った",
+    "act:build:top": "P1 が置いた（占有型でこのラウンドは使えない）"
   },
-  "round": 1,
-  "orderShown": 1,
-  "raidShown": 1,
-  "unavailable": "",
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 2,
+  "unavailable": "選べないアクション:\n  開拓・通常・建築・通常・輸出・通常・教練・通常・福祉・通常・移住・通常・研究・通常・普及・通常：ワーカーが足りない（必要1人、使える0人）\n  開拓・上位・開拓・最上位・建築・上位・建築・最上位・輸入・通常・輸入・最上位・教練・最上位・遠征・通常・遠征・最上位・福祉・上位・普及・上位：このラウンドは使用済みのスペースである（6-2-1）\n  輸入・上位・輸出・上位・教練・上位・遠征・上位・移住・上位・研究・上位：ワーカーが足りない（必要2人、使える0人）\n  輸出・最上位：最上位は未解放である。解放条件：工房2軒\n  福祉・最上位：最上位は未解放である。解放条件：役所2軒\n  移住・最上位：最上位は未解放である。解放条件：住宅5軒\n  研究・最上位：最上位は未解放である。解放条件：大学2軒\n  普及・最上位：最上位は未解放である。解放条件：文明カード4枚プレイ",
   "goals": [
     {
       "id": "park:3#1",
@@ -40,17 +42,52 @@
         }
       ],
       "memo": {
-        "missing": 2,
+        "missing": 0,
         "cells": {
-          "F3": "needLand",
+          "F3": "done",
           "E3": "done",
           "D2": "done",
-          "C3": "needLand"
+          "C3": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 10
+      }
+    },
+    {
+      "id": "park:2#3",
+      "kind": "park",
+      "card": "NP02",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "E4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E5",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "F4",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 1,
+        "cells": {
+          "E4": "done",
+          "E5": "needLand",
+          "F4": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 10
       }
     }
   ]
