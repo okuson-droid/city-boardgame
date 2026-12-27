@@ -1,17 +1,17 @@
 {
   "targets": [
+    "act:welfare:top",
     "act:pioneer:top",
-    "act:build:top",
-    "act:spread:upper"
+    "act:build:top"
   ],
   "last": {
-    "act:pioneer:top": "空いている",
-    "act:build:top": "空いている",
-    "act:spread:upper": "空いている"
+    "act:welfare:top": "自分が使った",
+    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:build:top": "P0 が置いた（占有型でこのラウンドは使えない）"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -52,7 +52,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     },
     {
@@ -87,7 +87,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     }
   ]

@@ -1,17 +1,19 @@
 {
   "targets": [
-    "act:welfare:top",
+    "act:import:top",
     "act:build:top",
-    "act:import:upper"
+    "sc:22",
+    "sc:04"
   ],
   "last": {
-    "act:welfare:top": "空いている",
-    "act:build:top": "空いている",
-    "act:import:upper": "空いている"
+    "act:import:top": "自分が使った",
+    "act:build:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "sc:22": "自分が獲得した",
+    "sc:04": "自分が獲得した"
   },
   "round": 5,
-  "orderShown": 4,
-  "raidShown": 4,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -52,7 +54,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     },
     {
@@ -87,7 +89,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     }
   ]
