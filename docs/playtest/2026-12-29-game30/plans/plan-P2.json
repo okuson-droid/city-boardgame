@@ -1,17 +1,53 @@
 {
   "targets": [
     "act:build:top",
-    "act:drill:top",
-    "act:expedition:top"
+    "act:expedition:top",
+    "act:drill:top"
   ],
   "last": {
     "act:build:top": "空いている",
-    "act:drill:top": "空いている",
-    "act:expedition:top": "空いている"
+    "act:expedition:top": "空いている",
+    "act:drill:top": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 2,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP02",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "E7",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E8",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "F7",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "E7": "done",
+          "E8": "done",
+          "F7": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 5
+      }
+    }
+  ]
 }

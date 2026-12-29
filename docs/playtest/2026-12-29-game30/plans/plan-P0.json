@@ -1,64 +1,17 @@
 {
   "targets": [
-    "act:build:top",
     "act:import:top",
-    "act:pioneer:normal"
+    "act:build:top",
+    "act:pioneer:top"
   ],
   "last": {
-    "act:build:top": "空いている",
     "act:import:top": "空いている",
-    "act:pioneer:normal": "共有で使える"
+    "act:build:top": "空いている",
+    "act:pioneer:top": "空いている"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 2,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": [
-    {
-      "id": "PC08#1",
-      "kind": "planned",
-      "card": "PC08",
-      "slots": [
-        {
-          "cell": "C1",
-          "terrain": null,
-          "building": "shop"
-        },
-        {
-          "cell": "C2",
-          "terrain": "mountain",
-          "building": null
-        },
-        {
-          "cell": "C3",
-          "terrain": "plains",
-          "building": null
-        },
-        {
-          "cell": "C4",
-          "terrain": null,
-          "building": "workshop"
-        }
-      ],
-      "memo": {
-        "missing": 6,
-        "cells": {
-          "C1": "done",
-          "C2": "needLand",
-          "C3": "needLand",
-          "C4": "needLand"
-        },
-        "claims": [
-          2,
-          1
-        ],
-        "others": {
-          "1": 0,
-          "2": 0
-        },
-        "declarable": false,
-        "score": 0
-      }
-    }
-  ]
+  "goals": []
 }

@@ -1,68 +1,19 @@
 {
   "targets": [
-    "act:build:top",
-    "act:import:normal",
-    "act:pioneer:normal"
+    "act:pioneer:top",
+    "act:build:normal",
+    "act:spread:normal"
   ],
   "last": {
-    "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:normal": "自分が使った",
-    "act:pioneer:normal": "自分が使った"
+    "act:pioneer:top": "自分が使った",
+    "act:build:normal": "自分が使った",
+    "act:spread:normal": "自分が使った"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
-    {
-      "id": "PC09#1",
-      "kind": "planned",
-      "card": "PC09",
-      "slots": [
-        {
-          "cell": "A2",
-          "terrain": "water",
-          "building": "office"
-        },
-        {
-          "cell": "C1",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "C2",
-          "terrain": null,
-          "building": "office"
-        },
-        {
-          "cell": "A1",
-          "terrain": null,
-          "building": "house"
-        },
-        {
-          "cell": "B2",
-          "terrain": "plains",
-          "building": "university"
-        }
-      ],
-      "memo": {
-        "missing": 5,
-        "cells": {
-          "A2": "needLand",
-          "C1": "done",
-          "C2": "done",
-          "A1": "needBuilding",
-          "B2": "needLand"
-        },
-        "claims": [],
-        "others": {
-          "0": 8,
-          "2": 8
-        },
-        "declarable": false,
-        "score": 0
-      }
-    },
     {
       "id": "park:3#1",
       "kind": "park",
@@ -91,17 +42,17 @@
         }
       ],
       "memo": {
-        "missing": 3,
+        "missing": 0,
         "cells": {
-          "D3": "needLand",
-          "E4": "needLand",
-          "F4": "needLand",
+          "D3": "done",
+          "E4": "done",
+          "F4": "done",
           "E3": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 7
       }
     },
     {
@@ -122,15 +73,12 @@
         }
       ],
       "memo": {
-        "missing": 1,
-        "cells": {
-          "A1": "done",
-          "A2": "needLand"
-        },
+        "missing": null,
+        "cells": {},
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 7
       }
     }
   ]
