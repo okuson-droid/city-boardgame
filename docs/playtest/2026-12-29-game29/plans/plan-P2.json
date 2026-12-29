@@ -1,0 +1,94 @@
+{
+  "targets": [
+    "act:import:top",
+    "act:import:normal"
+  ],
+  "last": {
+    "act:import:top": "自分が使った",
+    "act:import:normal": "P1 が置いた（占有型でこのラウンドは使えない）"
+  },
+  "round": 1,
+  "orderShown": 1,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "PC10#1",
+      "kind": "planned",
+      "card": "PC10",
+      "slots": [
+        {
+          "cell": "C4",
+          "terrain": "water",
+          "building": "shop"
+        },
+        {
+          "cell": "D3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "C3",
+          "terrain": "plains",
+          "building": "university"
+        },
+        {
+          "cell": "E3",
+          "terrain": null,
+          "building": "house"
+        },
+        {
+          "cell": "D2",
+          "terrain": null,
+          "building": "university"
+        }
+      ],
+      "memo": {
+        "missing": 6,
+        "cells": {
+          "C4": "needLand",
+          "D3": "needBuilding",
+          "C3": "needBuilding",
+          "E3": "needLand",
+          "D2": "done"
+        },
+        "claims": [],
+        "others": {
+          "0": 8,
+          "1": 7
+        },
+        "declarable": false,
+        "score": 0
+      }
+    },
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP01",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "C1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "C2",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "C1": "done",
+          "C2": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 3
+      }
+    }
+  ]
+}

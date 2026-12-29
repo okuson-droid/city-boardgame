@@ -1,0 +1,19 @@
+{
+  "targets": [
+    "act:pioneer:upper",
+    "act:build:upper",
+    "act:import:normal",
+    "act:drill:top"
+  ],
+  "last": {
+    "act:pioneer:upper": "空いている",
+    "act:build:upper": "空いている",
+    "act:import:normal": "空いている",
+    "act:drill:top": "空いている"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": []
+}
