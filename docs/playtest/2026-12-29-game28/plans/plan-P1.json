@@ -5,13 +5,13 @@
     "act:build:top"
   ],
   "last": {
-    "act:expedition:top": "空いている",
-    "act:drill:top": "空いている",
-    "act:build:top": "空いている"
+    "act:expedition:top": "自分が使った",
+    "act:drill:top": "自分が使った",
+    "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {

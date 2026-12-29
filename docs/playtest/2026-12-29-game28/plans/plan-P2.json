@@ -1,17 +1,19 @@
 {
   "targets": [
     "act:welfare:top",
-    "act:pioneer:top",
-    "sc:23"
+    "act:welfare:upper",
+    "act:build:top",
+    "sc:39"
   ],
   "last": {
-    "act:welfare:top": "P0 が置いた（占有型でこのラウンドは使えない）",
-    "act:pioneer:top": "自分が使った",
-    "sc:23": "公開中"
+    "act:welfare:top": "自分が使った",
+    "act:welfare:upper": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:build:top": "自分が使った",
+    "sc:39": "自分が獲得した"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
