@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACTIONS, BUILDINGS, GAME_DATA, TERRAINS, TIERS } from '../src/data/index.ts';
-import { decider, getOptions, isGameOver, type GameState } from '../src/game/index.ts';
+import { applyMove, decider, getOptions, isGameOver, type GameState } from '../src/game/index.ts';
 import { compactShow, effectiveRound, refLines, resumeBrief, resumeOutput, unavailableFolded, unavailableLines, waitOutput } from '../tools/play/compact.ts';
 import { applyMoves, applyMovesFrom, logSteps, newRecord, stageOptionsLine, stateOf, type PlayRecord } from '../tools/play/record.ts';
 import { playout, yieldToRunner } from './helpers/playout.ts';
@@ -153,6 +153,30 @@ describe('move --then-wait（指示書 2026-11-13 2-3）', () => {
     expect(after.moves.slice(-specs.length)).toEqual(specs);
     expect(decider(stateOf(after))).not.toBe(seat);
   }, 60_000);
+
+  it.skipIf(!existsSync(cli))('指定のラウンドが終われば、次のラウンドの最初の選択が自分でも「ラウンド N は終わった」を出す（ゲーム28）', (ctx) => {
+    // 指示書 2026-11-13 2-3（--then-wait は wait と同じく --round の終わりを知らせる）
+    const dir = mkdtempSync(join(tmpdir(), 'then-wait-round-'));
+    const file = join(dir, 'game.json');
+    const run = (args: string[]): string => execFileSync('node', [cli, ...args, '--file', file], { encoding: 'utf8' });
+    run(['new', '--players', '3', '--seed', '95']);
+    if ((JSON.parse(readFileSync(file, 'utf8')) as PlayRecord).dataVersion !== DATA_VERSION) ctx.skip();
+    // 第1ラウンドの中で、1手で第2ラウンドに進み、そのあとの選択待ちが同じ席になる局面まで、先頭の選択肢で進める。
+    for (let i = 0; i < 3000; i += 1) {
+      const state = stateOf(JSON.parse(readFileSync(file, 'utf8')) as PlayRecord);
+      const seat = decider(state);
+      if (seat === null || effectiveRound(state) > 1) break;
+      const first = getOptions(state)[0]?.id ?? '1';
+      const next = applyMove(state, first);
+      if (effectiveRound(next) > 1 && decider(next) === seat) {
+        const out = run(['move', first, '--seat', String(seat), '--then-wait', '--round', '1', '--timeout', '1']);
+        expect(out).toContain('ラウンド 1 は終わった');
+        return;
+      }
+      run(['move', first]);
+    }
+    ctx.skip();
+  }, 120_000);
 });
 
 describe('選べない指定のときのその段の選択肢と、ID の型の早見（ゲーム13の効率化の方法 C・D）', () => {

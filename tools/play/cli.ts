@@ -694,7 +694,9 @@ const run = (argv: readonly string[]): string | Promise<string> => {
       const result = applyMoves(record, rest, undefined, seat);
       writeRecord(path, result.record);
       // --then-wait（指示書 2026-11-13 2-3）：選択待ちが他の席に移ったら、そのまま番を待って wait の短い形で出す。
-      if (args.flags.has('then-wait') && seat !== undefined && !args.flags.has('full') && !isGameOver(result.state) && decider(result.state) !== seat) {
+      // 指定のラウンドが終わったときも waitFor に回す（ゲーム28：次のラウンドの最初の選択が自分だと「終わった」が出なかった）。
+      const roundOver = int(args, 'round') !== undefined && effectiveRound(result.state) > (int(args, 'round') ?? 0);
+      if (args.flags.has('then-wait') && seat !== undefined && !args.flags.has('full') && !isGameOver(result.state) && (decider(result.state) !== seat || roundOver)) {
         return waitFor(path, seat, args, ['== 適用した選択', ...stepLines(result.state, result.steps, seat)]);
       }
       // 席を指定したときは、選択待ちが他の席に移っても視点をその席に保つ（他の席の手札を出さない）。
