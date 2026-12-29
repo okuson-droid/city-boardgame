@@ -1,0 +1,51 @@
+{
+  "targets": [
+    "act:build:upper",
+    "act:import:upper"
+  ],
+  "last": {
+    "act:build:upper": "空いている",
+    "act:import:upper": "空いている"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP03",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "E3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "F2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "F1",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "E3": "done",
+          "F2": "done",
+          "F1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 5
+      }
+    }
+  ]
+}

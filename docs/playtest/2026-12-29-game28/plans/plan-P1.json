@@ -1,0 +1,17 @@
+{
+  "targets": [
+    "act:pioneer:upper",
+    "act:build:upper",
+    "sc:17"
+  ],
+  "last": {
+    "act:pioneer:upper": "空いている",
+    "act:build:upper": "空いている",
+    "sc:17": "自分が獲得した"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": []
+}
