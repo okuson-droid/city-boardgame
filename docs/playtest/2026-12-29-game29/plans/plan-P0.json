@@ -1,62 +1,15 @@
 {
   "targets": [
-    "act:welfare:normal",
-    "sc:09"
+    "act:pioneer:normal",
+    "sc:07"
   ],
   "last": {
-    "act:welfare:normal": "自分が使った",
-    "sc:09": "自分が獲得した"
+    "act:pioneer:normal": "自分が使った",
+    "sc:07": "自分が獲得した"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 3,
+  "orderShown": 3,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": [
-    {
-      "id": "PC12#1",
-      "kind": "planned",
-      "card": "PC12",
-      "slots": [
-        {
-          "cell": "E2",
-          "terrain": "water",
-          "building": "shop"
-        },
-        {
-          "cell": "D2",
-          "terrain": null,
-          "building": "house"
-        },
-        {
-          "cell": "E3",
-          "terrain": null,
-          "building": "shop"
-        },
-        {
-          "cell": "C3",
-          "terrain": "forest",
-          "building": null
-        },
-        {
-          "cell": "F2",
-          "terrain": "mountain",
-          "building": "workshop"
-        }
-      ],
-      "memo": {
-        "missing": 4,
-        "cells": {
-          "E2": "done",
-          "D2": "done",
-          "E3": "needBuilding",
-          "C3": "needLand",
-          "F2": "needBuilding"
-        },
-        "claims": [],
-        "others": {},
-        "declarable": false,
-        "score": 0
-      }
-    }
-  ]
+  "goals": []
 }
