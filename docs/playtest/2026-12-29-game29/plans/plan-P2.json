@@ -1,19 +1,19 @@
 {
   "targets": [
-    "act:spread:upper",
-    "act:pioneer:top",
     "act:build:top",
-    "sc:05"
+    "act:pioneer:top",
+    "act:import:top",
+    "sc:01"
   ],
   "last": {
-    "act:spread:upper": "自分が使った",
-    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
     "act:build:top": "自分が使った",
-    "sc:05": "自分が獲得した"
+    "act:pioneer:top": "自分が使った",
+    "act:import:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "sc:01": "自分が獲得した"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
@@ -42,7 +42,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 8
+        "score": 15
       }
     },
     {
@@ -77,7 +77,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 8
+        "score": 15
       }
     }
   ]
