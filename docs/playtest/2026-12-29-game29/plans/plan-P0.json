@@ -1,15 +1,17 @@
 {
   "targets": [
     "act:pioneer:normal",
-    "sc:07"
+    "act:welfare:top",
+    "act:build:normal"
   ],
   "last": {
-    "act:pioneer:normal": "自分が使った",
-    "sc:07": "自分が獲得した"
+    "act:pioneer:normal": "共有で使える",
+    "act:welfare:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:build:normal": "自分が使った"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
   "goals": []
 }
