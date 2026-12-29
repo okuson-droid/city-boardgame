@@ -1,17 +1,17 @@
 {
   "targets": [
-    "act:import:top",
+    "act:import:upper",
     "act:build:top",
-    "act:pioneer:top"
+    "act:research:top"
   ],
   "last": {
-    "act:import:top": "空いている",
-    "act:build:top": "空いている",
-    "act:pioneer:top": "空いている"
+    "act:import:upper": "自分が使った",
+    "act:build:top": "自分が使った",
+    "act:research:top": "自分が使った"
   },
   "round": 4,
   "orderShown": 4,
-  "raidShown": 3,
+  "raidShown": 4,
   "unavailable": "",
   "goals": []
 }

@@ -1,17 +1,17 @@
 {
   "targets": [
+    "act:welfare:top",
     "act:pioneer:top",
-    "act:build:normal",
-    "act:spread:normal"
+    "act:migration:normal"
   ],
   "last": {
-    "act:pioneer:top": "自分が使った",
-    "act:build:normal": "自分が使った",
-    "act:spread:normal": "自分が使った"
+    "act:welfare:top": "自分が使った",
+    "act:pioneer:top": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "act:migration:normal": "自分が使った"
   },
-  "round": 3,
-  "orderShown": 3,
-  "raidShown": 3,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {
@@ -52,33 +52,71 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 7
+        "score": 12
       }
     },
     {
-      "id": "park:1#1",
+      "id": "park:2#8",
+      "kind": "park",
+      "card": "NP08",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "F5",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E5",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "D5",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "F5": "done",
+          "E5": "done",
+          "D5": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 12
+      }
+    },
+    {
+      "id": "park:1#12",
       "kind": "park",
       "card": "NP08",
       "set": 1,
       "slots": [
         {
-          "cell": "A1",
+          "cell": "B3",
           "terrain": "forest",
           "building": null
         },
         {
-          "cell": "A2",
+          "cell": "B4",
           "terrain": "mountain",
           "building": null
         }
       ],
       "memo": {
-        "missing": null,
-        "cells": {},
+        "missing": 2,
+        "cells": {
+          "B3": "needLand",
+          "B4": "needLand"
+        },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 7
+        "score": 12
       }
     }
   ]
