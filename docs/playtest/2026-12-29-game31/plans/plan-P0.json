@@ -1,19 +1,19 @@
 {
   "targets": [
-    "act:expedition:top",
+    "act:welfare:normal",
+    "act:pioneer:top",
     "act:build:top",
-    "sc:04",
-    "act:migration:normal"
+    "sc:38"
   ],
   "last": {
-    "act:expedition:top": "空いている",
+    "act:welfare:normal": "空いている",
+    "act:pioneer:top": "空いている",
     "act:build:top": "空いている",
-    "sc:04": "自分が獲得した",
-    "act:migration:normal": "共有で使える"
+    "sc:38": "P2 が獲得した"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 3,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {
