@@ -1,15 +1,17 @@
 {
   "targets": [
-    "act:import:normal",
-    "act:build:top"
+    "act:welfare:top",
+    "act:pioneer:top",
+    "sc:25"
   ],
   "last": {
-    "act:import:normal": "空いている",
-    "act:build:top": "P0 が置いた（占有型でこのラウンドは使えない）"
+    "act:welfare:top": "空いている",
+    "act:pioneer:top": "空いている",
+    "sc:25": "自分が獲得した"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
     {
@@ -30,15 +32,15 @@
         }
       ],
       "memo": {
-        "missing": 1,
+        "missing": 0,
         "cells": {
-          "F5": "needLand",
+          "F5": "done",
           "F4": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 30
       }
     },
     {
@@ -64,16 +66,16 @@
         }
       ],
       "memo": {
-        "missing": 3,
+        "missing": 0,
         "cells": {
-          "B2": "needLand",
-          "C2": "needLand",
-          "C1": "needLand"
+          "B2": "done",
+          "C2": "done",
+          "C1": "done"
         },
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 0
+        "score": 30
       }
     }
   ]

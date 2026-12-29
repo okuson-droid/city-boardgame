@@ -1,17 +1,17 @@
 {
   "targets": [
+    "act:expedition:top",
     "act:drill:top",
-    "act:build:top",
-    "act:expedition:top"
+    "act:build:top"
   ],
   "last": {
-    "act:drill:top": "空いている",
-    "act:build:top": "空いている",
-    "act:expedition:top": "空いている"
+    "act:expedition:top": "自分が使った",
+    "act:drill:top": "自分が使った",
+    "act:build:top": "自分が使った"
   },
   "round": 3,
   "orderShown": 3,
-  "raidShown": 2,
+  "raidShown": 3,
   "unavailable": "",
   "goals": [
     {
@@ -52,7 +52,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 3
+        "score": 8
       }
     }
   ]

@@ -1,15 +1,47 @@
 {
   "targets": [
+    "act:pioneer:top",
     "act:build:top",
     "act:import:top"
   ],
   "last": {
-    "act:build:top": "自分が使った",
-    "act:import:top": "自分が使った"
+    "act:pioneer:top": "空いている",
+    "act:build:top": "空いている",
+    "act:import:top": "空いている"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
-  "unavailable": "選べないアクション:\n  開拓・通常・建築・通常・輸入・通常・輸出・通常・教練・通常・福祉・通常・移住・通常・研究・通常・普及・通常：ワーカーが足りない（必要1人、使える0人）\n  開拓・上位・開拓・最上位・輸入・上位・輸出・上位・輸出・最上位・教練・上位・遠征・上位・福祉・上位・移住・上位・研究・上位・普及・上位：ワーカーが足りない（必要2人、使える0人）\n  建築・上位・建築・最上位・輸入・最上位・教練・最上位・遠征・通常・遠征・最上位・福祉・最上位：このラウンドは使用済みのスペースである（6-2-1）\n  移住・最上位：最上位は未解放である。解放条件：住宅5軒\n  研究・最上位：最上位は未解放である。解放条件：大学2軒\n  普及・最上位：最上位は未解放である。解放条件：文明カード4枚プレイ",
-  "goals": []
+  "round": 4,
+  "orderShown": 3,
+  "raidShown": 3,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP03",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "A1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A2",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A1": "done",
+          "A2": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 3
+      }
+    }
+  ]
 }
