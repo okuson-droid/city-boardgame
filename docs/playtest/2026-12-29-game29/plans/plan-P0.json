@@ -1,62 +1,17 @@
 {
   "targets": [
-    "act:import:upper",
-    "act:welfare:upper"
+    "act:welfare:normal",
+    "sc:09"
   ],
   "last": {
-    "act:import:upper": "自分が使った",
-    "act:welfare:upper": "自分が使った"
+    "act:welfare:normal": "自分が使った",
+    "sc:09": "自分が獲得した"
   },
-  "round": 1,
-  "orderShown": 1,
-  "raidShown": 1,
-  "unavailable": "選べないアクション:\n  開拓・通常・建築・通常・輸出・通常・教練・通常・移住・通常・研究・通常・普及・通常：ワーカーが足りない（必要1人、使える0人）\n  開拓・上位・開拓・最上位・建築・上位・建築・最上位・輸入・通常・輸入・上位・輸入・最上位・教練・最上位・遠征・通常・福祉・通常・福祉・上位：このラウンドは使用済みのスペースである（6-2-1）\n  輸出・上位・教練・上位・遠征・上位・移住・上位・研究・上位・普及・上位：ワーカーが足りない（必要2人、使える0人）\n  輸出・最上位：最上位は未解放である。解放条件：工房2軒\n  遠征・最上位：最上位は未解放である。解放条件：軍事レベル5\n  福祉・最上位：最上位は未解放である。解放条件：役所2軒\n  移住・最上位：最上位は未解放である。解放条件：住宅5軒\n  研究・最上位：最上位は未解放である。解放条件：大学2軒\n  普及・最上位：最上位は未解放である。解放条件：文明カード4枚プレイ",
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 2,
+  "unavailable": "",
   "goals": [
-    {
-      "id": "PC05#1",
-      "kind": "planned",
-      "card": "PC05",
-      "slots": [
-        {
-          "cell": "D1",
-          "terrain": "plains",
-          "building": null
-        },
-        {
-          "cell": "C2",
-          "terrain": null,
-          "building": "office"
-        },
-        {
-          "cell": "D2",
-          "terrain": "mountain",
-          "building": null
-        },
-        {
-          "cell": "C1",
-          "terrain": null,
-          "building": "fort"
-        }
-      ],
-      "memo": {
-        "missing": 2,
-        "cells": {
-          "D1": "done",
-          "C2": "done",
-          "D2": "needLand",
-          "C1": "done"
-        },
-        "claims": [
-          1
-        ],
-        "others": {
-          "1": 0,
-          "2": 4
-        },
-        "declarable": false,
-        "score": 0
-      }
-    },
     {
       "id": "PC12#1",
       "kind": "planned",
@@ -89,11 +44,11 @@
         }
       ],
       "memo": {
-        "missing": 7,
+        "missing": 4,
         "cells": {
           "E2": "done",
-          "D2": "needLand",
-          "E3": "needLand",
+          "D2": "done",
+          "E3": "needBuilding",
           "C3": "needLand",
           "F2": "needBuilding"
         },
