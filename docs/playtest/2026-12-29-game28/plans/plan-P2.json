@@ -2,16 +2,16 @@
   "targets": [
     "act:welfare:top",
     "act:pioneer:top",
-    "sc:25"
+    "sc:23"
   ],
   "last": {
-    "act:welfare:top": "空いている",
-    "act:pioneer:top": "空いている",
-    "sc:25": "自分が獲得した"
+    "act:welfare:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:top": "自分が使った",
+    "sc:23": "公開中"
   },
   "round": 4,
   "orderShown": 4,
-  "raidShown": 3,
+  "raidShown": 4,
   "unavailable": "",
   "goals": [
     {
