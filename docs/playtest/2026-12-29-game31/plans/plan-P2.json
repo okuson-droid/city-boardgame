@@ -1,0 +1,15 @@
+{
+  "targets": [
+    "act:build:upper",
+    "act:import:top"
+  ],
+  "last": {
+    "act:build:upper": "自分が使った",
+    "act:import:top": "自分が使った"
+  },
+  "round": 1,
+  "orderShown": 1,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": []
+}

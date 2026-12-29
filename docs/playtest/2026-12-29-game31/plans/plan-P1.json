@@ -1,0 +1,96 @@
+{
+  "targets": [
+    "act:build:upper",
+    "act:pioneer:normal"
+  ],
+  "last": {
+    "act:build:upper": "空いている",
+    "act:pioneer:normal": "共有で使える"
+  },
+  "round": 2,
+  "orderShown": 2,
+  "raidShown": 1,
+  "unavailable": "",
+  "goals": [
+    {
+      "id": "PC05#1",
+      "kind": "planned",
+      "card": "PC05",
+      "slots": [
+        {
+          "cell": "F2",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "E2",
+          "terrain": null,
+          "building": "office"
+        },
+        {
+          "cell": "E3",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "F1",
+          "terrain": null,
+          "building": "fort"
+        }
+      ],
+      "memo": {
+        "missing": 1,
+        "cells": {
+          "F2": "needBuilding",
+          "E2": "done",
+          "E3": "done",
+          "F1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    },
+    {
+      "id": "PC07#1",
+      "kind": "planned",
+      "card": "PC07",
+      "slots": [
+        {
+          "cell": "F3",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "F2",
+          "terrain": null,
+          "building": "workshop"
+        },
+        {
+          "cell": "F1",
+          "terrain": null,
+          "building": "fort"
+        },
+        {
+          "cell": "E2",
+          "terrain": "mountain",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "F3": "needBuilding",
+          "F2": "needBuilding",
+          "F1": "done",
+          "E2": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 0
+      }
+    }
+  ]
+}
