@@ -1,15 +1,94 @@
 {
   "targets": [
-    "act:build:upper",
-    "act:pioneer:normal"
+    "act:welfare:top",
+    "act:import:upper",
+    "act:build:top"
   ],
   "last": {
-    "act:build:upper": "空いている",
-    "act:pioneer:normal": "共有で使える"
+    "act:welfare:top": "自分が使った",
+    "act:import:upper": "空いている",
+    "act:build:top": "P0 が置いた（占有型でこのラウンドは使えない）"
   },
   "round": 3,
   "orderShown": 3,
-  "raidShown": 2,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP04",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "A1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A2",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "A3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B2",
+          "terrain": "plains",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 1,
+        "cells": {
+          "A1": "done",
+          "A2": "done",
+          "A3": "needLand",
+          "B2": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 3
+      }
+    },
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP04",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "C4",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "D4",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "E4",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "C4": "needLand",
+          "D4": "needLand",
+          "E4": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 3
+      }
+    }
+  ]
 }

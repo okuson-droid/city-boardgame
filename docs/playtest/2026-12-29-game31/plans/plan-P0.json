@@ -1,19 +1,96 @@
 {
   "targets": [
-    "act:build:top",
     "act:expedition:top",
-    "act:migration:normal",
-    "act:spread:normal"
+    "act:build:top",
+    "sc:04",
+    "act:migration:normal"
   ],
   "last": {
-    "act:build:top": "自分が使った",
-    "act:expedition:top": "自分が使った",
-    "act:migration:normal": "自分が使った",
-    "act:spread:normal": "共有で使える"
+    "act:expedition:top": "空いている",
+    "act:build:top": "空いている",
+    "sc:04": "自分が獲得した",
+    "act:migration:normal": "共有で使える"
   },
-  "round": 2,
-  "orderShown": 2,
-  "raidShown": 2,
+  "round": 4,
+  "orderShown": 4,
+  "raidShown": 3,
   "unavailable": "",
-  "goals": []
+  "goals": [
+    {
+      "id": "park:3#1",
+      "kind": "park",
+      "card": "NP05",
+      "set": 3,
+      "slots": [
+        {
+          "cell": "F7",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "E7",
+          "terrain": "water",
+          "building": null
+        },
+        {
+          "cell": "D6",
+          "terrain": "plains",
+          "building": null
+        },
+        {
+          "cell": "E8",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "F7": "done",
+          "E7": "done",
+          "D6": "done",
+          "E8": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 10
+      }
+    },
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP05",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "B3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B4",
+          "terrain": "mountain",
+          "building": null
+        },
+        {
+          "cell": "B5",
+          "terrain": "forest",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 2,
+        "cells": {
+          "B3": "needLand",
+          "B4": "needLand",
+          "B5": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 10
+      }
+    }
+  ]
 }
