@@ -6,15 +6,15 @@
     "act:migration:top"
   ],
   "last": {
-    "act:import:top": "空いている",
-    "act:pioneer:top": "空いている",
-    "act:drill:top": "空いている",
-    "act:migration:top": "空いている"
+    "act:import:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:pioneer:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:drill:top": "自分が使った",
+    "act:migration:top": "自分が使った"
   },
   "round": 5,
   "orderShown": 5,
-  "raidShown": 4,
-  "unavailable": "選べないアクション:\n  開拓・通常・建築・通常・輸出・通常・遠征・通常・福祉・通常・移住・通常・研究・通常・普及・通常：ワーカーが足りない（必要1人、使える0人）\n  開拓・上位・開拓・最上位・建築・最上位・輸入・通常・輸入・上位・輸入・最上位・教練・通常・教練・最上位・遠征・最上位・福祉・最上位・移住・最上位・研究・最上位：このラウンドは使用済みのスペースである（6-2-1）\n  建築・上位・輸出・上位・輸出・最上位・教練・上位・遠征・上位・福祉・上位・移住・上位・研究・上位・普及・上位：ワーカーが足りない（必要2人、使える0人）\n  普及・最上位：最上位は未解放である。解放条件：文明カード4枚プレイ",
+  "raidShown": 5,
+  "unavailable": "",
   "goals": [
     {
       "id": "park:2#1",
@@ -48,7 +48,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     },
     {
@@ -89,7 +89,7 @@
         "claims": [],
         "others": {},
         "declarable": false,
-        "score": 15
+        "score": 12
       }
     }
   ]

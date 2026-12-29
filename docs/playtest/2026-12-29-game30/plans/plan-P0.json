@@ -1,17 +1,82 @@
 {
   "targets": [
-    "act:import:upper",
-    "act:build:top",
-    "act:research:top"
+    "act:import:top",
+    "act:spread:top",
+    "act:build:top"
   ],
   "last": {
-    "act:import:upper": "自分が使った",
-    "act:build:top": "自分が使った",
-    "act:research:top": "自分が使った"
+    "act:import:top": "P1 が置いた（占有型でこのラウンドは使えない）",
+    "act:spread:top": "自分が使った",
+    "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
-  "unavailable": "",
-  "goals": []
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
+  "unavailable": "選べないアクション:\n  開拓・通常・建築・通常・輸出・通常・教練・通常・福祉・通常・移住・通常・研究・通常・普及・通常：ワーカーが足りない（必要1人、使える0人）\n  開拓・上位・開拓・最上位・建築・上位・建築・最上位・輸入・通常・輸入・上位・輸入・最上位・教練・最上位・遠征・通常・遠征・最上位・福祉・上位・福祉・最上位・移住・最上位・普及・最上位：このラウンドは使用済みのスペースである（6-2-1）\n  輸出・上位・輸出・最上位・教練・上位・遠征・上位・移住・上位・研究・上位・研究・最上位・普及・上位：ワーカーが足りない（必要2人、使える0人）",
+  "goals": [
+    {
+      "id": "park:2#1",
+      "kind": "park",
+      "card": "NP07",
+      "set": 2,
+      "slots": [
+        {
+          "cell": "A2",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "A3",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B3",
+          "terrain": "mountain",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A2": "done",
+          "A3": "done",
+          "B3": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    },
+    {
+      "id": "park:1#1",
+      "kind": "park",
+      "card": "NP07",
+      "set": 1,
+      "slots": [
+        {
+          "cell": "A1",
+          "terrain": "forest",
+          "building": null
+        },
+        {
+          "cell": "B1",
+          "terrain": "water",
+          "building": null
+        }
+      ],
+      "memo": {
+        "missing": 0,
+        "cells": {
+          "A1": "done",
+          "B1": "done"
+        },
+        "claims": [],
+        "others": {},
+        "declarable": false,
+        "score": 8
+      }
+    }
+  ]
 }
