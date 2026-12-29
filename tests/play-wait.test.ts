@@ -4,7 +4,7 @@
 import { DATA_VERSION } from '../src/data/index.ts';
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACTIONS, BUILDINGS, GAME_DATA, TERRAINS, TIERS } from '../src/data/index.ts';
@@ -159,21 +159,24 @@ describe('move --then-wait（指示書 2026-11-13 2-3）', () => {
     const dir = mkdtempSync(join(tmpdir(), 'then-wait-round-'));
     const file = join(dir, 'game.json');
     const run = (args: string[]): string => execFileSync('node', [cli, ...args, '--file', file], { encoding: 'utf8' });
-    run(['new', '--players', '3', '--seed', '95']);
-    if ((JSON.parse(readFileSync(file, 'utf8')) as PlayRecord).dataVersion !== DATA_VERSION) ctx.skip();
-    // 第1ラウンドの中で、1手で第2ラウンドに進み、そのあとの選択待ちが同じ席になる局面まで、先頭の選択肢で進める。
-    for (let i = 0; i < 3000; i += 1) {
-      const state = stateOf(JSON.parse(readFileSync(file, 'utf8')) as PlayRecord);
+    // ゲーム28の記録から、1手でラウンドが進み、そのあとの選択待ちが同じ席になる手の直前までを写す。
+    const src = join(process.cwd(), 'docs/playtest/2026-12-29-game28/replays/game28.json');
+    if (!existsSync(src)) ctx.skip();
+    const record = JSON.parse(readFileSync(src, 'utf8')) as PlayRecord;
+    if (record.dataVersion !== DATA_VERSION) ctx.skip();
+    let state = stateOf({ ...record, moves: [] });
+    for (let i = 0; i < record.moves.length; i += 1) {
+      const move = record.moves[i] ?? '';
       const seat = decider(state);
-      if (seat === null || effectiveRound(state) > 1) break;
-      const first = getOptions(state)[0]?.id ?? '1';
-      const next = applyMove(state, first);
-      if (effectiveRound(next) > 1 && decider(next) === seat) {
-        const out = run(['move', first, '--seat', String(seat), '--then-wait', '--round', '1', '--timeout', '1']);
-        expect(out).toContain('ラウンド 1 は終わった');
+      const next = applyMove(state, move);
+      const round = effectiveRound(state);
+      if (seat !== null && round >= 1 && effectiveRound(next) > round && decider(next) === seat) {
+        writeFileSync(file, JSON.stringify({ ...record, moves: record.moves.slice(0, i) }));
+        const out = run(['move', move, '--seat', String(seat), '--then-wait', '--round', String(round), '--timeout', '1']);
+        expect(out).toContain(`ラウンド ${round} は終わった`);
         return;
       }
-      run(['move', first]);
+      state = next;
     }
     ctx.skip();
   }, 120_000);
