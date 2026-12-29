@@ -1,17 +1,17 @@
 {
   "targets": [
-    "act:welfare:top",
-    "act:import:upper",
-    "act:build:top"
+    "act:build:top",
+    "act:import:top",
+    "act:expedition:normal"
   ],
   "last": {
-    "act:welfare:top": "P0 が置いた（占有型でこのラウンドは使えない）",
-    "act:import:upper": "空いている",
-    "act:build:top": "P2 が置いた（占有型でこのラウンドは使えない）"
+    "act:build:top": "P0 が置いた（占有型でこのラウンドは使えない）",
+    "act:import:top": "P2 が置いた（占有型でこのラウンドは使えない）",
+    "act:expedition:normal": "自分が使った"
   },
-  "round": 4,
-  "orderShown": 4,
-  "raidShown": 4,
+  "round": 5,
+  "orderShown": 5,
+  "raidShown": 5,
   "unavailable": "",
   "goals": [
     {
